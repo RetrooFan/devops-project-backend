@@ -26,27 +26,37 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
   }
 }
 
-resource "aws_iam_role" "github_actions_terraform" {
-  name               = "github-actions-terraform-${var.github_env}"
+resource "aws_iam_role" "github_actions_terraform_backend" {
+  name               = "github-actions-terraform-backend-${var.github_env}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
 }
 
-resource "aws_iam_role_policy_attachment" "s3_full_access" {
-  role       = aws_iam_role.github_actions_terraform.name
+resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_s3_full_access" {
+  role       = aws_iam_role.github_actions_terraform_backend.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
 }
 
-resource "aws_iam_role_policy_attachment" "iam_full_access" {
-  role       = aws_iam_role.github_actions_terraform.name
+resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_iam_full_access" {
+  role       = aws_iam_role.github_actions_terraform_backend.name
   policy_arn = "arn:aws:iam::aws:policy/IAMFullAccess"
 }
 
-resource "aws_iam_role" "github_actions_ecr_power_user" {
-  name               = "github-actions-ecr-push-role-${var.github_env}"
+resource "aws_iam_role" "github_actions_terraform_infra" {
+  name               = "github-actions-terraform-infra-${var.github_env}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
 }
 
-resource "aws_iam_role_policy_attachment" "ecr_power_user_access" {
-  role       = aws_iam_role.github_actions_ecr_power_user.name
+resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_s3_full_access" {
+  role       = aws_iam_role.github_actions_terraform_infra.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
+}
+
+resource "aws_iam_role" "github_actions_ecr_push" {
+  name               = "github-actions-ecr-push-${var.github_env}"
+  assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
+}
+
+resource "aws_iam_role_policy_attachment" "github_actions_ecr_push_ecr_power_user_access" {
+  role       = aws_iam_role.github_actions_ecr_push.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
 }

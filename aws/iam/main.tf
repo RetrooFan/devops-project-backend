@@ -19,7 +19,8 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
       variable = "token.actions.githubusercontent.com:sub"
       values   = [
         "repo:${var.github_org}/${var.github_repo}:environment:${var.github_env}",
-        "repo:${var.github_org}/${var.github_repo2}:environment:${var.github_env}"
+        "repo:${var.github_org}/${var.github_repo2}:environment:${var.github_env}",
+        "repo:${var.github_org}/${var.github_repo3}:environment:${var.github_env}"
       ]
     }
   }

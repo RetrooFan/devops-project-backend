@@ -51,12 +51,12 @@ resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_s3_ful
   policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
 }
 
-resource "aws_iam_role" "github_actions_ecr_power_user" {
-  name               = "github-actions-ecr-push-role-${var.github_env}"
+resource "aws_iam_role" "github_actions_ecr_push" {
+  name               = "github-actions-ecr-push-${var.github_env}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
 }
 
-resource "aws_iam_role_policy_attachment" "ecr_power_user_access" {
-  role       = aws_iam_role.github_actions_ecr_power_user.name
+resource "aws_iam_role_policy_attachment" "github_actions_ecr_push_ecr_power_user_access" {
+  role       = aws_iam_role.github_actions_ecr_push.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
 }

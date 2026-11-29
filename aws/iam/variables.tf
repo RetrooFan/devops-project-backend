@@ -1,3 +1,7 @@
+variable "account_id" {
+  type = number
+}
+
 variable "github_org" {
   type = string
 }

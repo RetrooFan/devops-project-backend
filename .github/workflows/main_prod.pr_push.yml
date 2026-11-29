@@ -50,6 +50,7 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         run: |
           cp terraform.tfvars.example terraform.tfvars
+          sed -i 's/"account_id"/"${{ secrets.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
           sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ secrets.TERRAFORM_GITHUB_ORG }}"/g' terraform.tfvars

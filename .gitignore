@@ -1,0 +1,7 @@
+.terraform
+.terraform-*
+terraform.tfstate*
+
+backend.tf
+terraform.tfvars
+github_oidc.tf

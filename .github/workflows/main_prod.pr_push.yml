@@ -50,6 +50,7 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         run: |
           cp terraform.tfvars.example terraform.tfvars
+          sed -i 's/"account_id"/"${{ secrets.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
           sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ secrets.TERRAFORM_GITHUB_ORG }}"/g' terraform.tfvars
@@ -80,14 +81,24 @@ jobs:
         if: github.event_name == 'push'
         run: terraform apply -auto-approve -input=false tfplan
 
-  # oci:
-  #   runs-on: ubuntu-latest
-  #   environment: >-
-  #     ${{ ((github.event_name == 'pull_request' && github.base_ref == 'prod') ||
-  #         (github.event_name == 'push' && github.ref_name == 'prod')) &&
-  #         'prod' || 'staging' }}
-  #   strategy:
-  #     matrix:
-  #       terraform-directory: [oci/backend]
-  #   env:
-  #     AWS_REGION: eu-frankfurt-1
+  oci:
+    runs-on: ubuntu-latest
+    environment: >-
+      ${{ ((github.event_name == 'pull_request' && github.base_ref == 'prod') ||
+          (github.event_name == 'push' && github.ref_name == 'prod')) &&
+          'prod' || 'staging' }}
+    strategy:
+      matrix:
+        terraform-directory: [oci]
+    env:
+      AWS_REGION: eu-frankfurt-1
+
+    steps:
+      - name: Show vars.ENVIRONMENT
+        run: echo ${{ vars.ENVIRONMENT }}
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4

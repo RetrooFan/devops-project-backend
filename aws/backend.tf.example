@@ -1,0 +1,9 @@
+terraform {
+  backend "s3" {
+    bucket       = "bucket"
+    key          = "terraform-states/backend.tfstate"
+    region       = "region"
+    use_lockfile = true
+    encrypt      = true
+  }
+}

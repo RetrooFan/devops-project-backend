@@ -9,3 +9,7 @@ variable "compartment_ocid" {
 variable "bucket_name" {
   type = string
 }
+
+variable "github_env" {
+  type = string
+}

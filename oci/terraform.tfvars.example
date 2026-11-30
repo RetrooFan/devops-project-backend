@@ -1,3 +1,4 @@
 region           = "region"
 compartment_ocid = "compartment_ocid"
 bucket_name      = "bucket_name"
+github_env       = "github_env"

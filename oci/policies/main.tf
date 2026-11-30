@@ -1,6 +1,6 @@
 resource "oci_identity_policy" "objectstorage_service_policy" {
   compartment_id = var.compartment_ocid
-  name           = "objectstorage-frankfurt-service-policy"
+  name           = "objectstorage-frankfurt-service-policy-${var.github_env}"
   description    = "Uprawnienia dla usługi Object Storage w regionie Frankfurt"
 
   statements = [

@@ -1,5 +1,5 @@
-module "buckets" {
-  source           = "./buckets"
+module "objectstorage" {
+  source           = "./objectstorage"
   region           = var.region
   compartment_ocid = var.compartment_ocid
   bucket_name      = var.bucket_name

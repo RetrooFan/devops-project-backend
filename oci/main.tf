@@ -5,8 +5,8 @@ module "objectstorage" {
   bucket_name      = var.bucket_name
 }
 
-module "policies" {
-  source           = "./policies"
+module "identity" {
+  source           = "./identity"
   region           = var.region
   compartment_ocid = var.compartment_ocid
   bucket_name      = var.bucket_name

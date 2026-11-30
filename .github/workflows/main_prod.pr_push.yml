@@ -91,7 +91,7 @@ jobs:
       matrix:
         terraform-directory: [oci]
     env:
-      AWS_REGION: eu-frankfurt-1
+      OCI_REGION: eu-frankfurt-1
 
     steps:
       - name: Show vars.ENVIRONMENT

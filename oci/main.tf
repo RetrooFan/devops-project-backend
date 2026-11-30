@@ -43,12 +43,6 @@ resource "oci_identity_domains_user" "github_bot" {
     given_name  = "GitHub Actions"
   }
 
-  emails {
-    value   = "github-tf-bot@example.com"
-    type    = "work"
-    primary = true
-  }
-
   urnietfparamsscimschemasoracleidcsextensionuser_user {
     service_user = true
   }
@@ -58,7 +52,6 @@ resource "oci_identity_domains_group" "terraform_deployers" {
   idcs_endpoint = local.idcs_endpoint
   schemas = [
     "urn:ietf:params:scim:schemas:core:2.0:Group",
-    "urn:ietf:params:scim:schemas:oracle:idcs:extension:dynamic:Group",
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags",
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:group:Group"
   ]

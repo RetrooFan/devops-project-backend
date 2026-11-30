@@ -102,28 +102,3 @@ output "github_oidc_client_identifier" {
   value     = "${oci_identity_domains_app.github_oidc_app.name}:${oci_identity_domains_app.github_oidc_app.client_secret}"
   sensitive = true
 }
-
-resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
-  idcs_endpoint = local.idcs_endpoint
-  schemas       = ["urn:ietf:params:scim:schemas:oracle:idcs:IdentityPropagationTrust"]
-
-  name        = "GitHubActionsTrust"
-  description = "Zaufanie OIDC dla potoków GitHub Actions"
-  type        = "JWT"
-  active      = true
-
-  issuer              = "https://token.actions.githubusercontent.com"
-  public_key_endpoint = "https://token.actions.githubusercontent.com/.well-known/jwks"
-  allow_impersonation = true
-
-  oauth_clients = [
-    oci_identity_domains_app.github_oidc_app.name
-  ]
-
-  attribute_sets = ["all"]
-
-  impersonation_service_users {
-    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:${var.github_env}"
-    value = oci_identity_domains_user.github_bot.id
-  }
-}

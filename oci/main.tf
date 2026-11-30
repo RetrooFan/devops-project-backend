@@ -34,7 +34,7 @@ resource "oci_identity_domains_user" "github_bot" {
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:user:User"
   ]
 
-  user_name    = "github-tf-bot"
+  user_name    = "github-tf-bot-${var.github_env}"
   display_name = "GitHub Actions Terraform Bot"
   active       = true
 
@@ -55,7 +55,7 @@ resource "oci_identity_domains_group" "terraform_deployers" {
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags",
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:group:Group"
   ]
-  display_name = "Terraform-Deployers"
+  display_name = "Terraform-Deployers-${var.github_env}"
 
   attribute_sets = ["all"]
 
@@ -67,7 +67,7 @@ resource "oci_identity_domains_group" "terraform_deployers" {
 
 resource "oci_identity_policy" "terraform_deployers_policy" {
   compartment_id = var.compartment_ocid
-  name           = "Terraform-Deployers-Policy"
+  name           = "Terraform-Deployers-Policy-${var.github_env}"
   description    = "Uprawnienia do wdrażania infrastruktury z GitHub Actions"
 
   statements = [
@@ -82,7 +82,7 @@ resource "oci_identity_domains_app" "github_oidc_app" {
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags"
   ]
 
-  display_name = "github-oidc-exchange-client"
+  display_name = "github-oidc-exchange-client-${var.github_env}"
   description  = "Aplikacja OAuth do wymiany tokenów OIDC z GitHub Actions"
   active       = true
 

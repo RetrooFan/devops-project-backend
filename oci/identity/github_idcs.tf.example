@@ -1,5 +1,5 @@
 resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
-  idcs_endpoint = var.idcs_endpoint
+  idcs_endpoint = local.idcs_endpoint
   schemas       = ["urn:ietf:params:scim:schemas:oracle:idcs:IdentityPropagationTrust"]
 
   name        = "GitHubActionsTrust"
@@ -12,7 +12,9 @@ resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
   allow_impersonation = true
 
   oauth_clients = [
-    oci_identity_domains_app.github_oidc_app.name
+    "github-oidc-exchange-client-dev",
+    "github-oidc-exchange-client-staging",
+    "github-oidc-exchange-client-prod"
   ]
 
   attribute_sets = ["all"]

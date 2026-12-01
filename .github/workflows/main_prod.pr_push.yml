@@ -136,6 +136,11 @@ jobs:
           sed -i 's/"github_repo"/"${{ secrets.TERRAFORM_GITHUB_REPO }}"/g' terraform.tfvars
           sed -i 's/"github_env"/"${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' terraform.tfvars
 
+      - name: Configure 'github_idcs.tf' file
+        working-directory: ${{ matrix.terraform-directory }}/identity
+        if: matrix.terraform-directory == 'oci' && vars.ENVIRONMENT == 2
+        run: cp github_idcs.tf.example github_idcs.tf
+
       - *terraform_format
 
       - *terraform_init

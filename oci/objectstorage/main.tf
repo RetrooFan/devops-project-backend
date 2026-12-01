@@ -7,15 +7,6 @@ resource "oci_objectstorage_bucket" "main_bucket" {
   versioning     = "Enabled"
 }
 
-resource "oci_objectstorage_bucket" "main_bucket2" {
-  compartment_id = var.compartment_ocid
-  namespace      = data.oci_objectstorage_namespace.ns.namespace
-  name           = "temp"
-  access_type    = "NoPublicAccess"
-  storage_tier   = "Standard"
-  versioning     = "Enabled"
-}
-
 resource "oci_objectstorage_object_lifecycle_policy" "state_lifecycle" {
   bucket    = oci_objectstorage_bucket.main_bucket.name
   namespace = data.oci_objectstorage_namespace.ns.namespace

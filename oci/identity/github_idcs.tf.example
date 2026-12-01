@@ -2,10 +2,12 @@ data "terraform_remote_state" "dev" {
   backend = "oci"
 
   config = {
-    bucket    = "krzysieksobol93-devops-project-dev"
-    namespace = "frhahjit6nib"
-    key       = "terraform-states/backend.tfstate"
-    region    = "eu-frankfurt-1"
+    bucket              = "krzysieksobol93-devops-project-dev"
+    namespace           = "frhahjit6nib"
+    key                 = "terraform-states/backend.tfstate"
+    region              = "eu-frankfurt-1"
+    auth                = "SecurityToken"
+    config_file_profile = "DEFAULT"
   }
 }
 
@@ -13,10 +15,12 @@ data "terraform_remote_state" "staging" {
   backend = "oci"
 
   config = {
-    bucket    = "krzysieksobol93-devops-project-staging"
-    namespace = "frhahjit6nib"
-    key       = "terraform-states/backend.tfstate"
-    region    = "eu-frankfurt-1"
+    bucket              = "krzysieksobol93-devops-project-staging"
+    namespace           = "frhahjit6nib"
+    key                 = "terraform-states/backend.tfstate"
+    region              = "eu-frankfurt-1"
+    auth                = "SecurityToken"
+    config_file_profile = "DEFAULT"
   }
 }
 

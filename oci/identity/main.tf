@@ -100,18 +100,6 @@ resource "oci_identity_domains_group" "terraform_deployers2" {
   }
 }
 
-resource "oci_identity_policy" "terraform_deployers_policy" {
-  compartment_id = var.compartment_ocid
-  name           = "Terraform-Deployers-Policy-${var.github_env}"
-  description    = "Uprawnienia do wdrażania infrastruktury z GitHub Actions"
-
-  statements = [
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage object-family in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage domains in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage policies in tenancy"
-  ]
-}
-
 resource "oci_identity_policy" "terraform_deployers_policy2" {
   compartment_id = var.compartment_ocid
   name           = "Terraform-Deployers-Policy-${var.github_env}2"

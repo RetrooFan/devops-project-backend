@@ -31,7 +31,7 @@ resource "oci_objectstorage_object_lifecycle_policy" "state_lifecycle" {
 }
 
 resource "oci_objectstorage_object_lifecycle_policy" "state_lifecycle2" {
-  bucket    = oci_objectstorage_bucket.main_bucket.name
+  bucket    = oci_objectstorage_bucket.main_bucket2.name
   namespace = data.oci_objectstorage_namespace.ns.namespace
 
   rules {

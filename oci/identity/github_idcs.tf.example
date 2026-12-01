@@ -70,8 +70,8 @@ resource "oci_identity_domains_identity_propagation_trust" "github_trust2" {
   type        = "JWT"
   active      = true
 
-  issuer              = "https://token.actions.githubusercontenta.com"
-  public_key_endpoint = "https://token.actions.githubusercontenta.com/.well-known/jwks"
+  issuer              = "https://gitlab.com"
+  public_key_endpoint = "https://gitlab.com"
   allow_impersonation = true
 
   oauth_clients = [

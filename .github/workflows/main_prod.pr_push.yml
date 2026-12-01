@@ -24,13 +24,16 @@ jobs:
       AWS_REGION: eu-central-1
 
     steps:
-      - name: Show vars.ENVIRONMENT
+      - &show_environment
+        name: Show vars.ENVIRONMENT
         run: echo ${{ vars.ENVIRONMENT }}
 
-      - name: Checkout
+      - &checkout
+        name: Checkout
         uses: actions/checkout@v5
 
-      - name: Setup Terraform
+      - &setup_terraform
+        name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
 
       - name: Configure AWS credentials
@@ -64,19 +67,23 @@ jobs:
         if: matrix.terraform-directory == 'aws' && vars.ENVIRONMENT == 2
         run: cp github_oidc.tf.example github_oidc.tf
 
-      - name: Terraform Format
+      - &terraform_format
+        name: Terraform Format
         working-directory: ${{ matrix.terraform-directory }}
         run: terraform fmt -check
 
-      - name: Terraform Init
+      - &terraform_init
+        name: Terraform Init
         working-directory: ${{ matrix.terraform-directory }}
         run: terraform init -input=false
 
-      - name: Terraform Plan
+      - &terraform_plan
+        name: Terraform Plan
         working-directory: ${{ matrix.terraform-directory }}
         run: terraform plan -input=false -out=tfplan
 
-      - name: Terraform Apply
+      - &terraform_apply
+        name: Terraform Apply
         working-directory: ${{ matrix.terraform-directory }}
         if: github.event_name == 'push'
         run: terraform apply -auto-approve -input=false tfplan
@@ -91,14 +98,48 @@ jobs:
       matrix:
         terraform-directory: [oci]
     env:
-      AWS_REGION: eu-frankfurt-1
+      OCI_REGION: eu-frankfurt-1
+      OCI_CLI_AUTH: 'security_token'
 
     steps:
-      - name: Show vars.ENVIRONMENT
-        run: echo ${{ vars.ENVIRONMENT }}
+      - *show_environment
 
-      - name: Checkout
-        uses: actions/checkout@v5
+      - *checkout
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
+      - *setup_terraform
+
+      - name: Configure OCI credentials
+        uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
+        with:
+          oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
+          domain_base_url: ${{ secrets.OCI_DOMAIN_URL }}
+          oci_tenancy: ${{ secrets.OCI_TENANCY_OCID }}
+          oci_region: ${{ env.OCI_REGION }}
+          oci_profile: 'DEFAULT'
+
+      - name: Configure 'backend.tf' file
+        working-directory: ${{ matrix.terraform-directory }}
+        run: |
+          cp backend.tf.example backend.tf
+          sed -i 's/"bucket"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' backend.tf
+          sed -i 's/"namespace"/"${{ secrets.OCI_NAMESPACE }}"/g' backend.tf
+          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
+
+      - name: Configure 'terraform.tfvars' file
+        working-directory: ${{ matrix.terraform-directory }}
+        run: |
+          cp terraform.tfvars.example terraform.tfvars
+          sed -i 's/"compartment_ocid"/"${{ secrets.OCI_TENANCY_OCID }}"/g' terraform.tfvars
+          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' terraform.tfvars
+          sed -i 's/"github_org"/"${{ secrets.TERRAFORM_GITHUB_ORG }}"/g' terraform.tfvars
+          sed -i 's/"github_repo"/"${{ secrets.TERRAFORM_GITHUB_REPO }}"/g' terraform.tfvars
+          sed -i 's/"github_env"/"${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' terraform.tfvars
+
+      - *terraform_format
+
+      - *terraform_init
+
+      - *terraform_plan
+
+      - *terraform_apply

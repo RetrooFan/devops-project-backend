@@ -60,3 +60,40 @@ resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
     value = oci_identity_domains_user.github_bot.id
   }
 }
+
+resource "oci_identity_domains_identity_propagation_trust" "github_trust2" {
+  idcs_endpoint = local.idcs_endpoint
+  schemas       = ["urn:ietf:params:scim:schemas:oracle:idcs:IdentityPropagationTrust"]
+
+  name        = "GitHubActionsTrust"
+  description = "Zaufanie OIDC dla potoków GitHub Actions"
+  type        = "JWT"
+  active      = true
+
+  issuer              = "https://gitlab.com"
+  public_key_endpoint = "https://gitlab.com"
+  allow_impersonation = true
+
+  oauth_clients = [
+    data.terraform_remote_state.dev.outputs.github_oidc_app_name,
+    data.terraform_remote_state.staging.outputs.github_oidc_app_name,
+    oci_identity_domains_app.github_oidc_app.name
+  ]
+
+  attribute_sets = ["all"]
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:dev"
+    value = data.terraform_remote_state.dev.outputs.github_bot_id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:staging"
+    value = data.terraform_remote_state.staging.outputs.github_bot_id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:prod"
+    value = oci_identity_domains_user.github_bot.id
+  }
+}

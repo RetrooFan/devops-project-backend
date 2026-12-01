@@ -55,7 +55,9 @@ resource "oci_identity_policy" "terraform_deployers_policy" {
   description    = "Uprawnienia do wdrażania infrastruktury z GitHub Actions"
 
   statements = [
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage all-resources in tenancy"
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage object-family in tenancy",
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage domains in tenancy",
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage policies in tenancy"
   ]
 }
 

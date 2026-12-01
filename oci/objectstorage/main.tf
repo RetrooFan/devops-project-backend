@@ -29,17 +29,3 @@ resource "oci_objectstorage_object_lifecycle_policy" "state_lifecycle" {
     time_unit   = "DAYS"
   }
 }
-
-resource "oci_objectstorage_object_lifecycle_policy" "state_lifecycle2" {
-  bucket    = oci_objectstorage_bucket.main_bucket2.name
-  namespace = data.oci_objectstorage_namespace.ns.namespace
-
-  rules {
-    name        = "delete-after-31-days"
-    action      = "DELETE"
-    is_enabled  = true
-    target      = "previous-object-versions"
-    time_amount = 31
-    time_unit   = "DAYS"
-  }
-}

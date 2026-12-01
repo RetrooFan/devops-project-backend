@@ -1,3 +1,25 @@
+data "terraform_remote_state" "dev" {
+  backend = "oci"
+
+  config = {
+    bucket    = "krzysieksobol93-devops-project-dev"
+    namespace = "frhahjit6nib"
+    key       = "terraform-states/backend.tfstate"
+    region    = "eu-frankfurt-1"
+  }
+}
+
+data "terraform_remote_state" "staging" {
+  backend = "oci"
+
+  config = {
+    bucket    = "krzysieksobol93-devops-project-staging"
+    namespace = "frhahjit6nib"
+    key       = "terraform-states/backend.tfstate"
+    region    = "eu-frankfurt-1"
+  }
+}
+
 resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
   idcs_endpoint = local.idcs_endpoint
   schemas       = ["urn:ietf:params:scim:schemas:oracle:idcs:IdentityPropagationTrust"]
@@ -12,6 +34,8 @@ resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
   allow_impersonation = true
 
   oauth_clients = [
+    data.terraform_remote_state.dev.outputs.github_oidc_app_name,
+    data.terraform_remote_state.staging.outputs.github_oidc_app_name,
     oci_identity_domains_app.github_oidc_app.name
   ]
 

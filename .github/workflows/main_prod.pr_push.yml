@@ -139,7 +139,9 @@ jobs:
       - name: Configure 'github_idcs.tf' file
         working-directory: ${{ matrix.terraform-directory }}/identity
         if: matrix.terraform-directory == 'oci' && vars.ENVIRONMENT == 2
-        run: cp github_idcs.tf.example github_idcs.tf
+        run: |
+          cp github_idcs.tf.example github_idcs.tf
+          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' github_idcs.tf
 
       - *terraform_format
 

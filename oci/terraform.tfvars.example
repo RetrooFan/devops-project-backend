@@ -1,5 +1,5 @@
-compartment_ocid = "compartment_ocid"
 region           = "region"
+compartment_ocid = "compartment_ocid"
 bucket_name      = "bucket_name"
 github_org       = "github_org"
 github_repo      = "github_repo"

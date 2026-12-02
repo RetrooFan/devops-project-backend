@@ -5,7 +5,7 @@ data "terraform_remote_state" "dev" {
     bucket              = "krzysieksobol93-devops-project-dev"
     namespace           = "frhahjit6nib"
     key                 = "terraform-states/backend.tfstate"
-    region              = "eu-frankfurt-1"
+    region              = "region"
     auth                = "SecurityToken"
     config_file_profile = "DEFAULT"
   }
@@ -18,7 +18,7 @@ data "terraform_remote_state" "staging" {
     bucket              = "krzysieksobol93-devops-project-staging"
     namespace           = "frhahjit6nib"
     key                 = "terraform-states/backend.tfstate"
-    region              = "eu-frankfurt-1"
+    region              = "region"
     auth                = "SecurityToken"
     config_file_profile = "DEFAULT"
   }

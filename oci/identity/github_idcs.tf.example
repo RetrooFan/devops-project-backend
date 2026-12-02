@@ -2,8 +2,8 @@ data "terraform_remote_state" "dev" {
   backend = "oci"
 
   config = {
-    bucket              = "krzysieksobol93-devops-project-dev"
-    namespace           = "frhahjit6nib"
+    bucket              = "bucket-dev"
+    namespace           = "namespace"
     key                 = "terraform-states/backend.tfstate"
     region              = "region"
     auth                = "SecurityToken"
@@ -15,8 +15,8 @@ data "terraform_remote_state" "staging" {
   backend = "oci"
 
   config = {
-    bucket              = "krzysieksobol93-devops-project-staging"
-    namespace           = "frhahjit6nib"
+    bucket              = "bucket-staging"
+    namespace           = "namespace"
     key                 = "terraform-states/backend.tfstate"
     region              = "region"
     auth                = "SecurityToken"

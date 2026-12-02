@@ -46,7 +46,7 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ secrets.TERRAFORM_BUCKET_NAME }}-${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
@@ -55,7 +55,7 @@ jobs:
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"account_id"/"${{ secrets.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}-${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ secrets.TERRAFORM_GITHUB_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ secrets.TERRAFORM_GITHUB_REPO }}"/g' terraform.tfvars
           sed -i 's/"github_repo2"/"${{ secrets.TERRAFORM_GITHUB_REPO2 }}"/g' terraform.tfvars
@@ -121,7 +121,7 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ secrets.TERRAFORM_BUCKET_NAME }}-${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' backend.tf
           sed -i 's/"namespace"/"${{ secrets.OCI_NAMESPACE }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
 
@@ -131,7 +131,7 @@ jobs:
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
           sed -i 's/"compartment_ocid"/"${{ secrets.OCI_TENANCY_OCID }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}-${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ secrets.TERRAFORM_GITHUB_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ secrets.TERRAFORM_GITHUB_REPO }}"/g' terraform.tfvars
           sed -i 's/"github_env"/"${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' terraform.tfvars
@@ -141,6 +141,9 @@ jobs:
         if: matrix.terraform-directory == 'oci' && vars.ENVIRONMENT == 2
         run: |
           cp github_idcs.tf.example github_idcs.tf
+          sed -i 's/"bucket-dev"/"${{ secrets.TERRAFORM_BUCKET_NAME }}-dev"/g' github_idcs.tf
+          sed -i 's/"bucket-staging"/"${{ secrets.TERRAFORM_BUCKET_NAME }}-staging"/g' github_idcs.tf
+          sed -i 's/"namespace"/"${{ secrets.OCI_NAMESPACE }}"/g' github_idcs.tf
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' github_idcs.tf
 
       - *terraform_format

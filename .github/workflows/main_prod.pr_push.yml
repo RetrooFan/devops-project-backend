@@ -129,8 +129,8 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         run: |
           cp terraform.tfvars.example terraform.tfvars
-          sed -i 's/"compartment_ocid"/"${{ secrets.OCI_TENANCY_OCID }}"/g' terraform.tfvars
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
+          sed -i 's/"compartment_ocid"/"${{ secrets.OCI_TENANCY_OCID }}"/g' terraform.tfvars
           sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ secrets.TERRAFORM_GITHUB_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ secrets.TERRAFORM_GITHUB_REPO }}"/g' terraform.tfvars

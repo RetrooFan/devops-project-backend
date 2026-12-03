@@ -64,7 +64,7 @@ jobs:
 
       - name: Configure 'github_oidc.tf' file
         working-directory: ${{ matrix.terraform-directory }}/iam
-        if: matrix.terraform-directory == 'aws' && vars.ENVIRONMENT == 2
+        if: vars.ENV_NAME == 'prod'
         run: cp github_oidc.tf.example github_oidc.tf
 
       - &terraform_format
@@ -139,7 +139,7 @@ jobs:
 
       - name: Configure 'github_idcs.tf' file
         working-directory: ${{ matrix.terraform-directory }}/identity
-        if: matrix.terraform-directory == 'oci' && vars.ENVIRONMENT == 2
+        if: vars.ENV_NAME == 'prod'
         run: |
           cp github_idcs.tf.example github_idcs.tf
           sed -i 's/"bucket-dev"/"${{ secrets.TERRAFORM_BUCKET_NAME }}-dev"/g' github_idcs.tf

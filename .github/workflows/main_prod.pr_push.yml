@@ -134,6 +134,7 @@ jobs:
           sed -i 's/"bucket_name"/"${{ secrets.TERRAFORM_BUCKET_NAME }}-${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ secrets.TERRAFORM_GITHUB_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ secrets.TERRAFORM_GITHUB_REPO }}"/g' terraform.tfvars
+          sed -i 's/"github_repo2"/"${{ secrets.TERRAFORM_GITHUB_REPO2 }}"/g' terraform.tfvars
           sed -i 's/"github_env"/"${{ secrets.TERRAFORM_GITHUB_ENV }}"/g' terraform.tfvars
 
       - name: Configure 'github_idcs.tf' file

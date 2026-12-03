@@ -25,7 +25,7 @@ jobs:
 
     steps:
       - &show_environment
-        name: Show vars.ENV_NAME
+        name: Show environment
         run: echo ${{ vars.ENV_NAME }}
 
       - &checkout

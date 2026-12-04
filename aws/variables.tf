@@ -1,8 +1,12 @@
+variable "region" {
+  type = string
+}
+
 variable "account_id" {
   type = number
 }
 
-variable "region" {
+variable "env_name" {
   type = string
 }
 
@@ -23,9 +27,5 @@ variable "github_repo2" {
 }
 
 variable "github_repo3" {
-  type = string
-}
-
-variable "github_env" {
   type = string
 }

@@ -1,6 +1,6 @@
 resource "oci_identity_policy" "objectstorage_service_policy" {
   compartment_id = var.compartment_ocid
-  name           = "objectstorage-frankfurt-service-policy-${var.github_env}"
+  name           = "objectstorage-frankfurt-service-policy-${var.env_name}"
   description    = "Uprawnienia dla usługi Object Storage w regionie Frankfurt"
 
   statements = [
@@ -18,7 +18,7 @@ resource "oci_identity_domains_user" "github_bot" {
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:user:User"
   ]
 
-  user_name    = "github-tf-bot-${var.github_env}"
+  user_name    = "github-tf-bot-${var.env_name}"
   display_name = "GitHub Actions Terraform Bot"
   active       = true
 
@@ -39,7 +39,7 @@ resource "oci_identity_domains_group" "terraform_deployers" {
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags",
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:group:Group"
   ]
-  display_name = "Terraform-Deployers-${var.github_env}"
+  display_name = "Terraform-Deployers-${var.env_name}"
 
   attribute_sets = ["all"]
 
@@ -51,7 +51,7 @@ resource "oci_identity_domains_group" "terraform_deployers" {
 
 resource "oci_identity_policy" "terraform_deployers_policy" {
   compartment_id = var.compartment_ocid
-  name           = "Terraform-Deployers-Policy-${var.github_env}"
+  name           = "Terraform-Deployers-Policy-${var.env_name}"
   description    = "Uprawnienia do wdrażania infrastruktury z GitHub Actions"
 
   statements = [
@@ -78,7 +78,7 @@ resource "oci_identity_domains_app" "github_oidc_app" {
     "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags"
   ]
 
-  display_name = "github-oidc-exchange-client-${var.github_env}"
+  display_name = "github-oidc-exchange-client-${var.env_name}"
   description  = "Aplikacja OAuth do wymiany tokenów OIDC z GitHub Actions"
   active       = true
 

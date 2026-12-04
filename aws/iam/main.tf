@@ -18,16 +18,16 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values   = [
-        "repo:${var.github_org}/${var.github_repo}:environment:${var.github_env}",
-        "repo:${var.github_org}/${var.github_repo2}:environment:${var.github_env}",
-        "repo:${var.github_org}/${var.github_repo3}:environment:${var.github_env}"
+        "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}",
+        "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}",
+        "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}"
       ]
     }
   }
 }
 
 resource "aws_iam_role" "github_actions_terraform_backend" {
-  name               = "github-actions-terraform-backend-${var.github_env}"
+  name               = "github-actions-terraform-backend-${var.env_name}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
 }
 
@@ -42,7 +42,7 @@ resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_iam_
 }
 
 resource "aws_iam_role" "github_actions_terraform_infra" {
-  name               = "github-actions-terraform-infra-${var.github_env}"
+  name               = "github-actions-terraform-infra-${var.env_name}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
 }
 
@@ -57,7 +57,7 @@ resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_ecr_fu
 }
 
 resource "aws_iam_role" "github_actions_ecr_push" {
-  name               = "github-actions-ecr-push-${var.github_env}"
+  name               = "github-actions-ecr-push-${var.env_name}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
 }
 

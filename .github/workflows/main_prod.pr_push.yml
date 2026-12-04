@@ -53,14 +53,14 @@ jobs:
         working-directory: ${{ matrix.terraform-directory }}
         run: |
           cp terraform.tfvars.example terraform.tfvars
-          sed -i 's/"account_id"/"${{ vars.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
+          sed -i 's/"account_id"/"${{ vars.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
+          sed -i 's/"env_name"/"${{ vars.ENV_NAME }}"/g' terraform.tfvars
           sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ vars.ENV_NAME }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ vars.GH_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ vars.GH_REPO }}"/g' terraform.tfvars
           sed -i 's/"github_repo2"/"${{ vars.GH_REPO2 }}"/g' terraform.tfvars
           sed -i 's/"github_repo3"/"${{ vars.GH_REPO3 }}"/g' terraform.tfvars
-          sed -i 's/"github_env"/"${{ vars.ENV_NAME }}"/g' terraform.tfvars
 
       - name: Configure 'github_oidc.tf' file
         working-directory: ${{ matrix.terraform-directory }}/iam
@@ -131,11 +131,11 @@ jobs:
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
           sed -i 's/"compartment_ocid"/"${{ vars.OCI_TENANCY_OCID }}"/g' terraform.tfvars
+          sed -i 's/"env_name"/"${{ vars.ENV_NAME }}"/g' terraform.tfvars
           sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ vars.ENV_NAME }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ vars.GH_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ vars.GH_REPO }}"/g' terraform.tfvars
           sed -i 's/"github_repo2"/"${{ vars.GH_REPO2 }}"/g' terraform.tfvars
-          sed -i 's/"github_env"/"${{ vars.ENV_NAME }}"/g' terraform.tfvars
 
       - name: Configure 'github_idcs.tf' file
         working-directory: ${{ matrix.terraform-directory }}/identity

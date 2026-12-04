@@ -1,9 +1,9 @@
-variable "account_id" {
-  type = number
-}
-
 variable "region" {
   type = string
+}
+
+variable "account_id" {
+  type = number
 }
 
 variable "bucket_name" {

@@ -36,15 +36,14 @@ jobs:
       AWS_REGION: eu-central-1
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
       - &show_configuration
         name: Show configuration
         run: |
           echo "Environment: ${{ needs.setup.outputs.env-name }}"
           echo "Github event: ${{ github.event_name }}"
-
-      - &checkout
-        name: Checkout
-        uses: actions/checkout@v5
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -94,9 +93,10 @@ jobs:
       OCI_CLI_AUTH: 'security_token'
 
     steps:
-      - *show_configuration
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - *checkout
+      - *show_configuration
 
       - name: Configure OCI credentials
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0

@@ -46,10 +46,6 @@ jobs:
         name: Checkout
         uses: actions/checkout@v5
 
-      - &setup_terraform
-        name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
@@ -81,26 +77,10 @@ jobs:
         if: needs.setup.outputs.env-name == 'prod'
         run: cp github_oidc.tf.example github_oidc.tf
 
-      - &terraform_format
-        name: Terraform Format
-        working-directory: ${{ matrix.terraform-directory }}
-        run: terraform fmt -check
-
-      - &terraform_init
-        name: Terraform Init
-        working-directory: ${{ matrix.terraform-directory }}
-        run: terraform init -input=false
-
-      - &terraform_plan
-        name: Terraform Plan
-        working-directory: ${{ matrix.terraform-directory }}
-        run: terraform plan -input=false -out=tfplan
-
-      - &terraform_apply
-        name: Terraform Apply
-        working-directory: ${{ matrix.terraform-directory }}
-        if: github.event_name == 'push'
-        run: terraform apply -auto-approve -input=false tfplan
+      - name: Terraform Deploy
+        uses: ./.github/actions/terraform-commands
+        with:
+          terraform-directory: ${{ matrix.terraform-directory }}
 
   oci:
     needs: setup
@@ -117,8 +97,6 @@ jobs:
       - *show_configuration
 
       - *checkout
-
-      - *setup_terraform
 
       - name: Configure OCI credentials
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
@@ -157,10 +135,7 @@ jobs:
         if: needs.setup.outputs.env-name == 'prod'
         run: cp github_idcs.tf.example github_idcs.tf
 
-      - *terraform_format
-
-      - *terraform_init
-
-      - *terraform_plan
-
-      - *terraform_apply
+      - name: Terraform Deploy
+        uses: ./.github/actions/terraform-commands
+        with:
+          terraform-directory: ${{ matrix.terraform-directory }}

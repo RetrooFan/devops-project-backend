@@ -89,7 +89,7 @@ jobs:
         terraform-directory: [oci]
     env:
       OCI_REGION: eu-frankfurt-1
-      OCI_CLI_AUTH: 'security_token'
+      OCI_CLI_AUTH: security_token
 
     steps:
       - name: Checkout

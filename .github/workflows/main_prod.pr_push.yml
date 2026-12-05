@@ -42,7 +42,6 @@ jobs:
       - name: Show config
         uses: ./.github/actions/show-config
         with:
-          terraform-directory: ${{ matrix.terraform-directory }}
           env-name: ${{ needs.setup.outputs.env-name }}
 
       - name: Configure AWS credentials
@@ -77,7 +76,7 @@ jobs:
         run: cp github_oidc.tf.example github_oidc.tf
 
       - name: Terraform Deploy
-        uses: ./.github/actions/terraform-commands
+        uses: ./.github/actions/terraform-deploy
         with:
           terraform-directory: ${{ matrix.terraform-directory }}
 
@@ -90,7 +89,7 @@ jobs:
         terraform-directory: [oci]
     env:
       OCI_REGION: eu-frankfurt-1
-      OCI_CLI_AUTH: 'security_token'
+      OCI_CLI_AUTH: security_token
 
     steps:
       - name: Checkout
@@ -99,7 +98,6 @@ jobs:
       - name: Show config
         uses: ./.github/actions/show-config
         with:
-          terraform-directory: ${{ matrix.terraform-directory }}
           env-name: ${{ needs.setup.outputs.env-name }}
 
       - name: Configure OCI credentials
@@ -140,6 +138,6 @@ jobs:
         run: cp github_idcs.tf.example github_idcs.tf
 
       - name: Terraform Deploy
-        uses: ./.github/actions/terraform-commands
+        uses: ./.github/actions/terraform-deploy
         with:
           terraform-directory: ${{ matrix.terraform-directory }}

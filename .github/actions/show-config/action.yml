@@ -1,6 +1,4 @@
 inputs:
-  terraform-directory:
-    required: true
   env-name:
     required: true
 

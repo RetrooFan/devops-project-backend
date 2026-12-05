@@ -135,6 +135,9 @@ jobs:
           sed -i 's/"compartment_ocid"/"${{ vars.OCI_TENANCY_OCID }}"/g' terraform.tfvars
           sed -i 's/"env_name"/"${{ vars.ENV_NAME }}"/g' terraform.tfvars
           sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ vars.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name_dev"/"${{ vars.BUCKET_NAME }}-dev"/g' terraform.tfvars
+          sed -i 's/"bucket_name_staging"/"${{ vars.BUCKET_NAME }}-staging"/g' terraform.tfvars
+          sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ vars.GH_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ vars.GH_REPO }}"/g' terraform.tfvars
           sed -i 's/"github_repo2"/"${{ vars.GH_REPO2 }}"/g' terraform.tfvars
@@ -142,12 +145,7 @@ jobs:
       - name: Configure 'github_idcs.tf' file
         working-directory: ${{ matrix.terraform-directory }}/identity
         if: vars.ENV_NAME == 'prod'
-        run: |
-          cp github_idcs.tf.example github_idcs.tf
-          sed -i 's/"bucket-dev"/"${{ vars.BUCKET_NAME }}-dev"/g' github_idcs.tf
-          sed -i 's/"bucket-staging"/"${{ vars.BUCKET_NAME }}-staging"/g' github_idcs.tf
-          sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' github_idcs.tf
-          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' github_idcs.tf
+        run: cp github_idcs.tf.example github_idcs.tf
 
       - *terraform_format
 

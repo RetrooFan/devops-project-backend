@@ -11,12 +11,24 @@ permissions:
   id-token: write
 
 jobs:
-  aws:
+  setup:
     runs-on: ubuntu-latest
-    environment: >-
-      ${{ ((github.event_name == 'pull_request' && github.base_ref == 'prod') ||
-          (github.event_name == 'push' && github.ref_name == 'prod')) &&
-          'prod' || 'staging' }}
+    outputs:
+      env-name: ${{ steps.set-env-name.outputs.env-name }}
+    steps:
+      - id: set-env-name
+        run: |
+          if [[ ("${{ github.event_name }}" == "pull_request" && "${{ github.base_ref }}" == "prod") ||
+                ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ]]; then
+            echo "env-name=prod" >> "$GITHUB_OUTPUT"
+          else
+            echo "env-name=staging" >> "$GITHUB_OUTPUT"
+          fi
+
+  aws:
+    needs: setup
+    runs-on: ubuntu-latest
+    environment: ${{ needs.setup.outputs.env-name }}
     strategy:
       matrix:
         terraform-directory: [aws]
@@ -91,11 +103,9 @@ jobs:
         run: terraform apply -auto-approve -input=false tfplan
 
   oci:
+    needs: setup
     runs-on: ubuntu-latest
-    environment: >-
-      ${{ ((github.event_name == 'pull_request' && github.base_ref == 'prod') ||
-          (github.event_name == 'push' && github.ref_name == 'prod')) &&
-          'prod' || 'staging' }}
+    environment: ${{ needs.setup.outputs.env-name }}
     strategy:
       matrix:
         terraform-directory: [oci]

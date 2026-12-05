@@ -2,10 +2,10 @@ data "terraform_remote_state" "dev" {
   backend = "oci"
 
   config = {
-    bucket              = "bucket-dev"
-    namespace           = "namespace"
+    bucket              = var.bucket_name_dev
+    namespace           = var.namespace
     key                 = "terraform-states/backend.tfstate"
-    region              = "region"
+    region              = var.region
     auth                = "SecurityToken"
     config_file_profile = "DEFAULT"
   }
@@ -15,10 +15,10 @@ data "terraform_remote_state" "staging" {
   backend = "oci"
 
   config = {
-    bucket              = "bucket-staging"
-    namespace           = "namespace"
+    bucket              = var.bucket_name_staging
+    namespace           = var.namespace
     key                 = "terraform-states/backend.tfstate"
-    region              = "region"
+    region              = var.region
     auth                = "SecurityToken"
     config_file_profile = "DEFAULT"
   }

@@ -1,0 +1,30 @@
+inputs:
+  terraform-directory:
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v4
+
+    - name: Terraform Format
+      shell: bash
+      working-directory: ${{ inputs.terraform-directory }}
+      run: terraform fmt -check
+
+    - name: Terraform Init
+      shell: bash
+      working-directory: ${{ inputs.terraform-directory }}
+      run: terraform init -input=false
+
+    - name: Terraform Plan
+      shell: bash
+      working-directory: ${{ inputs.terraform-directory }}
+      run: terraform plan -input=false -out=tfplan
+
+    - name: Terraform Apply
+      shell: bash
+      working-directory: ${{ inputs.terraform-directory }}
+      if: github.event_name == 'push'
+      run: terraform apply -auto-approve -input=false tfplan

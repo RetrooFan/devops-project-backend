@@ -76,7 +76,7 @@ jobs:
         run: cp github_oidc.tf.example github_oidc.tf
 
       - name: Terraform Deploy
-        uses: ./.github/actions/terraform-commands
+        uses: ./.github/actions/terraform-deploy
         with:
           terraform-directory: ${{ matrix.terraform-directory }}
 
@@ -138,6 +138,6 @@ jobs:
         run: cp github_idcs.tf.example github_idcs.tf
 
       - name: Terraform Deploy
-        uses: ./.github/actions/terraform-commands
+        uses: ./.github/actions/terraform-deploy
         with:
           terraform-directory: ${{ matrix.terraform-directory }}

@@ -42,7 +42,6 @@ jobs:
       - name: Show config
         uses: ./.github/actions/show-config
         with:
-          terraform-directory: ${{ matrix.terraform-directory }}
           env-name: ${{ needs.setup.outputs.env-name }}
 
       - name: Configure AWS credentials
@@ -99,7 +98,6 @@ jobs:
       - name: Show config
         uses: ./.github/actions/show-config
         with:
-          terraform-directory: ${{ matrix.terraform-directory }}
           env-name: ${{ needs.setup.outputs.env-name }}
 
       - name: Configure OCI credentials

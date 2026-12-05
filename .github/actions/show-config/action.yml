@@ -1,0 +1,14 @@
+inputs:
+  env-name:
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Show config
+      shell: bash
+      run: |
+        echo
+        echo "Environment: ${{ inputs.env-name }}"
+        echo "Github event: ${{ github.event_name }}"
+        echo

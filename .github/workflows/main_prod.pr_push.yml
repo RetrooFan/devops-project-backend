@@ -72,7 +72,7 @@ jobs:
 
       - name: Configure 'github_oidc.tf' file
         working-directory: ${{ matrix.terraform-directory }}/iam
-        if: needs.setup.outputs.env-name == 'prod'
+        if: needs.setup.outputs.env-name == prod
         run: cp github_oidc.tf.example github_oidc.tf
 
       - name: Terraform Deploy
@@ -134,7 +134,7 @@ jobs:
 
       - name: Configure 'github_idcs.tf' file
         working-directory: ${{ matrix.terraform-directory }}/identity
-        if: needs.setup.outputs.env-name == 'prod'
+        if: needs.setup.outputs.env-name == prod
         run: cp github_idcs.tf.example github_idcs.tf
 
       - name: Terraform Deploy

@@ -26,7 +26,9 @@ jobs:
     steps:
       - &show_configuration
         name: Show configuration
-        run: echo ${{ vars.ENV_NAME }}
+        run: |
+          echo "Environment: ${{ vars.ENV_NAME }}"
+          echo "Github event: ${{ github.event_name }}"
 
       - &checkout
         name: Checkout

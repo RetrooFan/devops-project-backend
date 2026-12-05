@@ -39,11 +39,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - &show_configuration
-        name: Show configuration
-        run: |
-          echo "Environment: ${{ needs.setup.outputs.env-name }}"
-          echo "Github event: ${{ github.event_name }}"
+      - name: Show config
+        uses: ./.github/actions/show-config
+        with:
+          terraform-directory: ${{ matrix.terraform-directory }}
+          env-name: ${{ needs.setup.outputs.env-name }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -96,7 +96,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - *show_configuration
+      - name: Show config
+        uses: ./.github/actions/show-config
+        with:
+          terraform-directory: ${{ matrix.terraform-directory }}
+          env-name: ${{ needs.setup.outputs.env-name }}
 
       - name: Configure OCI credentials
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0

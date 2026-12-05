@@ -24,8 +24,8 @@ jobs:
       AWS_REGION: eu-central-1
 
     steps:
-      - &show_environment
-        name: Show environment
+      - &show_configuration
+        name: Show configuration
         run: echo ${{ vars.ENV_NAME }}
 
       - &checkout
@@ -102,7 +102,7 @@ jobs:
       OCI_CLI_AUTH: 'security_token'
 
     steps:
-      - *show_environment
+      - *show_configuration
 
       - *checkout
 

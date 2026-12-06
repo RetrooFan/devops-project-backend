@@ -7,27 +7,6 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      OCI_DOMAIN_URL:
-        required: true
-        type: string
-      OCI_TENANCY_OCID:
-        required: true
-        type: string
-      BUCKET_NAME:
-        required: true
-        type: string
-      OCI_NAMESPACE:
-        required: true
-        type: string
-      GH_ORG:
-        required: true
-        type: string
-      GH_REPO:
-        required: true
-        type: string
-      GH_REPO2:
-        required: true
-        type: string
 
 jobs:
   deploy:
@@ -50,8 +29,8 @@ jobs:
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
         with:
           oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
-          domain_base_url: ${{ inputs.OCI_DOMAIN_URL }}
-          oci_tenancy: ${{ inputs.OCI_TENANCY_OCID }}
+          domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
+          oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
           oci_region: ${{ env.OCI_REGION }}
           oci_profile: 'DEFAULT'
 
@@ -60,8 +39,8 @@ jobs:
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
-          sed -i 's/"namespace"/"${{ inputs.OCI_NAMESPACE }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
+          sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
@@ -70,12 +49,12 @@ jobs:
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
-          sed -i 's/"compartment_ocid"/"${{ inputs.OCI_TENANCY_OCID }}"/g' terraform.tfvars
+          sed -i 's/"compartment_ocid"/"${{ vars.OCI_TENANCY_OCID }}"/g' terraform.tfvars
           sed -i 's/"env_name"/"${{ inputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"github_org"/"${{ inputs.GH_ORG }}"/g' terraform.tfvars
-          sed -i 's/"github_repo"/"${{ inputs.GH_REPO }}"/g' terraform.tfvars
-          sed -i 's/"github_repo2"/"${{ inputs.GH_REPO2 }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"github_org"/"${{ vars.GH_ORG }}"/g' terraform.tfvars
+          sed -i 's/"github_repo"/"${{ vars.GH_REPO }}"/g' terraform.tfvars
+          sed -i 's/"github_repo2"/"${{ vars.GH_REPO2 }}"/g' terraform.tfvars
 
       - name: Configure 'github_idcs.tf' file
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}/identity

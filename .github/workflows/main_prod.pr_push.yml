@@ -14,21 +14,21 @@ jobs:
   setup:
     runs-on: ubuntu-latest
     outputs:
-      env-name: ${{ steps.set-env-name.outputs.env-name }}
+      ENV_NAME: ${{ steps.set-ENV_NAME.outputs.ENV_NAME }}
     steps:
-      - id: set-env-name
+      - id: set-ENV_NAME
         run: |
           if [[ ("${{ github.event_name }}" == "pull_request" && "${{ github.base_ref }}" == "prod") ||
                 ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ]]; then
-            echo "env-name=prod" >> "$GITHUB_OUTPUT"
+            echo "ENV_NAME=prod" >> "$GITHUB_OUTPUT"
           else
-            echo "env-name=staging" >> "$GITHUB_OUTPUT"
+            echo "ENV_NAME=staging" >> "$GITHUB_OUTPUT"
           fi
 
   aws:
     needs: setup
     runs-on: ubuntu-latest
-    environment: ${{ needs.setup.outputs.env-name }}
+    environment: ${{ needs.setup.outputs.ENV_NAME }}
     env:
       AWS_REGION: eu-central-1
       TERRAFORM_DIRECTORY: aws
@@ -40,7 +40,7 @@ jobs:
       - name: Show config
         uses: ./.github/actions/show-config
         with:
-          ENV_NAME: ${{ needs.setup.outputs.env-name }}
+          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -52,7 +52,7 @@ jobs:
         working-directory: ${{ env.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.ENV_NAME }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
@@ -61,8 +61,8 @@ jobs:
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
           sed -i 's/"account_id"/"${{ vars.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
-          sed -i 's/"env_name"/"${{ needs.setup.outputs.env-name }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' terraform.tfvars
+          sed -i 's/"env_name"/"${{ needs.setup.outputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.ENV_NAME }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ vars.GH_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ vars.GH_REPO }}"/g' terraform.tfvars
           sed -i 's/"github_repo2"/"${{ vars.GH_REPO2 }}"/g' terraform.tfvars
@@ -70,7 +70,7 @@ jobs:
 
       - name: Configure 'github_oidc.tf' file
         working-directory: ${{ env.TERRAFORM_DIRECTORY }}/iam
-        if: needs.setup.outputs.env-name == 'prod'
+        if: needs.setup.outputs.ENV_NAME == 'prod'
         run: cp github_oidc.tf.example github_oidc.tf
 
       - name: Terraform Deploy
@@ -81,7 +81,7 @@ jobs:
   oci:
     needs: setup
     runs-on: ubuntu-latest
-    environment: ${{ needs.setup.outputs.env-name }}
+    environment: ${{ needs.setup.outputs.ENV_NAME }}
     env:
       OCI_REGION: eu-frankfurt-1
       OCI_CLI_AUTH: security_token
@@ -94,7 +94,7 @@ jobs:
       - name: Show config
         uses: ./.github/actions/show-config
         with:
-          ENV_NAME: ${{ needs.setup.outputs.env-name }}
+          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
 
       - name: Configure OCI credentials
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
@@ -109,7 +109,7 @@ jobs:
         working-directory: ${{ env.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.ENV_NAME }}"/g' backend.tf
           sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
 
@@ -119,8 +119,8 @@ jobs:
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
           sed -i 's/"compartment_ocid"/"${{ vars.OCI_TENANCY_OCID }}"/g' terraform.tfvars
-          sed -i 's/"env_name"/"${{ needs.setup.outputs.env-name }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' terraform.tfvars
+          sed -i 's/"env_name"/"${{ needs.setup.outputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.ENV_NAME }}"/g' terraform.tfvars
           sed -i 's/"bucket_name_dev"/"${{ vars.BUCKET_NAME }}-dev"/g' terraform.tfvars
           sed -i 's/"bucket_name_staging"/"${{ vars.BUCKET_NAME }}-staging"/g' terraform.tfvars
           sed -i 's/"namespace"/"${{ vars.OCI_NAMESPACE }}"/g' terraform.tfvars
@@ -130,7 +130,7 @@ jobs:
 
       - name: Configure 'github_idcs.tf' file
         working-directory: ${{ env.TERRAFORM_DIRECTORY }}/identity
-        if: needs.setup.outputs.env-name == 'prod'
+        if: needs.setup.outputs.ENV_NAME == 'prod'
         run: cp github_idcs.tf.example github_idcs.tf
 
       - name: Terraform Deploy

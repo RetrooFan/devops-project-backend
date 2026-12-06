@@ -31,12 +31,6 @@ jobs:
     with:
       ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
       TERRAFORM_DIRECTORY: aws
-      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
-      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
-      GH_ORG: ${{ vars.GH_ORG }}
-      GH_REPO: ${{ vars.GH_REPO }}
-      GH_REPO2: ${{ vars.GH_REPO2 }}
-      GH_REPO3: ${{ vars.GH_REPO3 }}
     secrets: inherit
 
   oci:
@@ -45,13 +39,6 @@ jobs:
     with:
       ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
       TERRAFORM_DIRECTORY: oci
-      OCI_DOMAIN_URL: ${{ vars.OCI_DOMAIN_URL }}
-      OCI_TENANCY_OCID: ${{ vars.OCI_TENANCY_OCID }}
-      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
-      OCI_NAMESPACE: ${{ vars.OCI_NAMESPACE }}
-      GH_ORG: ${{ vars.GH_ORG }}
-      GH_REPO: ${{ vars.GH_REPO }}
-      GH_REPO2: ${{ vars.GH_REPO2 }}
     secrets: inherit
 
   status:

@@ -1,5 +1,5 @@
 inputs:
-  env-name:
+  ENV_NAME:
     required: true
 
 runs:
@@ -9,6 +9,6 @@ runs:
       shell: bash
       run: |
         echo
-        echo "Environment: ${{ inputs.env-name }}"
+        echo "Environment: ${{ inputs.ENV_NAME }}"
         echo "Github event: ${{ github.event_name }}"
         echo

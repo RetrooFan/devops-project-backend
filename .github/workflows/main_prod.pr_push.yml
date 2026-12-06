@@ -29,11 +29,9 @@ jobs:
     needs: setup
     runs-on: ubuntu-latest
     environment: ${{ needs.setup.outputs.env-name }}
-    strategy:
-      matrix:
-        terraform-directory: [aws]
     env:
       AWS_REGION: eu-central-1
+      TERRAFORM_DIRECTORY: aws
 
     steps:
       - name: Checkout
@@ -51,14 +49,14 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Configure 'backend.tf' file
-        working-directory: ${{ matrix.terraform-directory }}
+        working-directory: ${{ env.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
           sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
-        working-directory: ${{ matrix.terraform-directory }}
+        working-directory: ${{ env.TERRAFORM_DIRECTORY }}
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
@@ -71,25 +69,23 @@ jobs:
           sed -i 's/"github_repo3"/"${{ vars.GH_REPO3 }}"/g' terraform.tfvars
 
       - name: Configure 'github_oidc.tf' file
-        working-directory: ${{ matrix.terraform-directory }}/iam
+        working-directory: ${{ env.TERRAFORM_DIRECTORY }}/iam
         if: needs.setup.outputs.env-name == 'prod'
         run: cp github_oidc.tf.example github_oidc.tf
 
       - name: Terraform Deploy
         uses: ./.github/actions/terraform-deploy
         with:
-          terraform-directory: ${{ matrix.terraform-directory }}
+          terraform-directory: ${{ env.TERRAFORM_DIRECTORY }}
 
   oci:
     needs: setup
     runs-on: ubuntu-latest
     environment: ${{ needs.setup.outputs.env-name }}
-    strategy:
-      matrix:
-        terraform-directory: [oci]
     env:
       OCI_REGION: eu-frankfurt-1
       OCI_CLI_AUTH: security_token
+      TERRAFORM_DIRECTORY: oci
 
     steps:
       - name: Checkout
@@ -110,7 +106,7 @@ jobs:
           oci_profile: 'DEFAULT'
 
       - name: Configure 'backend.tf' file
-        working-directory: ${{ matrix.terraform-directory }}
+        working-directory: ${{ env.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
           sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ needs.setup.outputs.env-name }}"/g' backend.tf
@@ -118,7 +114,7 @@ jobs:
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
-        working-directory: ${{ matrix.terraform-directory }}
+        working-directory: ${{ env.TERRAFORM_DIRECTORY }}
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
@@ -133,11 +129,11 @@ jobs:
           sed -i 's/"github_repo2"/"${{ vars.GH_REPO2 }}"/g' terraform.tfvars
 
       - name: Configure 'github_idcs.tf' file
-        working-directory: ${{ matrix.terraform-directory }}/identity
+        working-directory: ${{ env.TERRAFORM_DIRECTORY }}/identity
         if: needs.setup.outputs.env-name == 'prod'
         run: cp github_idcs.tf.example github_idcs.tf
 
       - name: Terraform Deploy
         uses: ./.github/actions/terraform-deploy
         with:
-          terraform-directory: ${{ matrix.terraform-directory }}
+          terraform-directory: ${{ env.TERRAFORM_DIRECTORY }}

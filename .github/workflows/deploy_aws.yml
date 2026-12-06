@@ -55,7 +55,12 @@ jobs:
         if: inputs.ENV_NAME == 'prod'
         run: cp github_oidc.tf.example github_oidc.tf
 
-      - name: Terraform Deploy
-        uses: ./.github/actions/terraform-deploy
+      - name: Terraform Plan
+        uses: ./.github/actions/terraform-plan
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+
+      - name: Terraform Apply
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+        if: github.event_name == 'push'
+        run: terraform apply -auto-approve -input=false tfplan

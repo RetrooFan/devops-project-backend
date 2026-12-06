@@ -63,3 +63,8 @@ jobs:
         uses: ./.github/actions/terraform-plan
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+
+      - name: Terraform Apply
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+        if: github.event_name == 'push'
+        run: terraform apply -auto-approve -input=false tfplan

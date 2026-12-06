@@ -73,9 +73,6 @@ jobs:
           sed -i 's/"compartment_ocid"/"${{ inputs.OCI_TENANCY_OCID }}"/g' terraform.tfvars
           sed -i 's/"env_name"/"${{ inputs.ENV_NAME }}"/g' terraform.tfvars
           sed -i 's/"bucket_name"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name_dev"/"${{ inputs.BUCKET_NAME }}-dev"/g' terraform.tfvars
-          sed -i 's/"bucket_name_staging"/"${{ inputs.BUCKET_NAME }}-staging"/g' terraform.tfvars
-          sed -i 's/"namespace"/"${{ inputs.OCI_NAMESPACE }}"/g' terraform.tfvars
           sed -i 's/"github_org"/"${{ inputs.GH_ORG }}"/g' terraform.tfvars
           sed -i 's/"github_repo"/"${{ inputs.GH_REPO }}"/g' terraform.tfvars
           sed -i 's/"github_repo2"/"${{ inputs.GH_REPO2 }}"/g' terraform.tfvars

@@ -1,27 +1,21 @@
-data "terraform_remote_state" "dev" {
-  backend = "oci"
-
-  config = {
-    bucket              = var.bucket_name_dev
-    namespace           = var.namespace
-    key                 = "terraform-states/backend.tfstate"
-    region              = var.region
-    auth                = "SecurityToken"
-    config_file_profile = "DEFAULT"
-  }
+data "oci_identity_domains_apps" "github_oidc_app_dev" {
+  idcs_endpoint = local.idcs_endpoint
+  app_filter    = "displayName eq \"github-oidc-exchange-client-dev\""
 }
 
-data "terraform_remote_state" "staging" {
-  backend = "oci"
+data "oci_identity_domains_apps" "github_oidc_app_staging" {
+  idcs_endpoint = local.idcs_endpoint
+  app_filter    = "displayName eq \"github-oidc-exchange-client-staging\""
+}
 
-  config = {
-    bucket              = var.bucket_name_staging
-    namespace           = var.namespace
-    key                 = "terraform-states/backend.tfstate"
-    region              = var.region
-    auth                = "SecurityToken"
-    config_file_profile = "DEFAULT"
-  }
+data "oci_identity_domains_users" "github_bot_dev" {
+  idcs_endpoint = local.idcs_endpoint
+  user_filter   = "userName eq \"github-tf-bot-dev\""
+}
+
+data "oci_identity_domains_users" "github_bot_staging" {
+  idcs_endpoint = local.idcs_endpoint
+  user_filter   = "userName eq \"github-tf-bot-staging\""
 }
 
 resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
@@ -38,8 +32,8 @@ resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
   allow_impersonation = true
 
   oauth_clients = [
-    data.terraform_remote_state.dev.outputs.github_oidc_app_name,
-    data.terraform_remote_state.staging.outputs.github_oidc_app_name,
+    data.oci_identity_domains_apps.github_oidc_app_dev.apps[0].name,
+    data.oci_identity_domains_apps.github_oidc_app_staging.apps[0].name,
     oci_identity_domains_app.github_oidc_app.name
   ]
 
@@ -47,22 +41,22 @@ resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
 
   impersonation_service_users {
     rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:dev"
-    value = data.terraform_remote_state.dev.outputs.github_bot_id
+    value = data.oci_identity_domains_users.github_bot_dev.users[0].id
   }
 
   impersonation_service_users {
     rule  = "sub eq repo:${var.github_org}/${var.github_repo2}:environment:dev"
-    value = data.terraform_remote_state.dev.outputs.github_bot_id
+    value = data.oci_identity_domains_users.github_bot_dev.users[0].id
   }
 
   impersonation_service_users {
     rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:staging"
-    value = data.terraform_remote_state.staging.outputs.github_bot_id
+    value = data.oci_identity_domains_users.github_bot_staging.users[0].id
   }
 
   impersonation_service_users {
     rule  = "sub eq repo:${var.github_org}/${var.github_repo2}:environment:staging"
-    value = data.terraform_remote_state.staging.outputs.github_bot_id
+    value = data.oci_identity_domains_users.github_bot_staging.users[0].id
   }
 
   impersonation_service_users {

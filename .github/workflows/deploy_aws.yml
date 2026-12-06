@@ -7,24 +7,6 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      AWS_ACCOUNT_ID:
-        required: true
-        type: string
-      BUCKET_NAME:
-        required: true
-        type: string
-      GH_ORG:
-        required: true
-        type: string
-      GH_REPO:
-        required: true
-        type: string
-      GH_REPO2:
-        required: true
-        type: string
-      GH_REPO3:
-        required: true
-        type: string
 
 jobs:
   deploy:
@@ -52,7 +34,7 @@ jobs:
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
         run: |
           cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
+          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
 
       - name: Configure 'terraform.tfvars' file
@@ -60,13 +42,13 @@ jobs:
         run: |
           cp terraform.tfvars.example terraform.tfvars
           sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
-          sed -i 's/"account_id"/"${{ inputs.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
+          sed -i 's/"account_id"/"${{ vars.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
           sed -i 's/"env_name"/"${{ inputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"github_org"/"${{ inputs.GH_ORG }}"/g' terraform.tfvars
-          sed -i 's/"github_repo"/"${{ inputs.GH_REPO }}"/g' terraform.tfvars
-          sed -i 's/"github_repo2"/"${{ inputs.GH_REPO2 }}"/g' terraform.tfvars
-          sed -i 's/"github_repo3"/"${{ inputs.GH_REPO3 }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"github_org"/"${{ vars.GH_ORG }}"/g' terraform.tfvars
+          sed -i 's/"github_repo"/"${{ vars.GH_REPO }}"/g' terraform.tfvars
+          sed -i 's/"github_repo2"/"${{ vars.GH_REPO2 }}"/g' terraform.tfvars
+          sed -i 's/"github_repo3"/"${{ vars.GH_REPO3 }}"/g' terraform.tfvars
 
       - name: Configure 'github_oidc.tf' file
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}/iam

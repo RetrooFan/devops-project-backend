@@ -1,0 +1,91 @@
+on:
+  workflow_call:
+    inputs:
+      ENV_NAME:
+        required: true
+        type: string
+      TERRAFORM_DIRECTORY:
+        required: true
+        type: string
+      OCI_DOMAIN_URL:
+        required: true
+        type: string
+      OCI_TENANCY_OCID:
+        required: true
+        type: string
+      BUCKET_NAME:
+        required: true
+        type: string
+      OCI_NAMESPACE:
+        required: true
+        type: string
+      GH_ORG:
+        required: true
+        type: string
+      GH_REPO:
+        required: true
+        type: string
+      GH_REPO2:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.ENV_NAME }}
+    env:
+      OCI_REGION: eu-frankfurt-1
+      OCI_CLI_AUTH: security_token
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Show config
+        uses: ./.github/actions/show-config
+        with:
+          ENV_NAME: ${{ inputs.ENV_NAME }}
+
+      - name: Configure OCI credentials
+        uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
+        with:
+          oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
+          domain_base_url: ${{ inputs.OCI_DOMAIN_URL }}
+          oci_tenancy: ${{ inputs.OCI_TENANCY_OCID }}
+          oci_region: ${{ env.OCI_REGION }}
+          oci_profile: 'DEFAULT'
+
+      - name: Configure 'backend.tf' file
+        shell: bash
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+        run: |
+          cp backend.tf.example backend.tf
+          sed -i 's/"bucket"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
+          sed -i 's/"namespace"/"${{ inputs.OCI_NAMESPACE }}"/g' backend.tf
+          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' backend.tf
+
+      - name: Configure 'terraform.tfvars' file
+        shell: bash
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+        run: |
+          cp terraform.tfvars.example terraform.tfvars
+          sed -i 's/"region"/"${{ env.OCI_REGION }}"/g' terraform.tfvars
+          sed -i 's/"compartment_ocid"/"${{ inputs.OCI_TENANCY_OCID }}"/g' terraform.tfvars
+          sed -i 's/"env_name"/"${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name_dev"/"${{ inputs.BUCKET_NAME }}-dev"/g' terraform.tfvars
+          sed -i 's/"bucket_name_staging"/"${{ inputs.BUCKET_NAME }}-staging"/g' terraform.tfvars
+          sed -i 's/"namespace"/"${{ inputs.OCI_NAMESPACE }}"/g' terraform.tfvars
+          sed -i 's/"github_org"/"${{ inputs.GH_ORG }}"/g' terraform.tfvars
+          sed -i 's/"github_repo"/"${{ inputs.GH_REPO }}"/g' terraform.tfvars
+          sed -i 's/"github_repo2"/"${{ inputs.GH_REPO2 }}"/g' terraform.tfvars
+
+      - name: Configure 'github_idcs.tf' file
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}/identity
+        if: inputs.ENV_NAME == 'prod'
+        run: cp github_idcs.tf.example github_idcs.tf
+
+      - name: Terraform Deploy
+        uses: ./.github/actions/terraform-deploy
+        with:
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}

@@ -92,3 +92,15 @@ jobs:
       GH_REPO: ${{ vars.GH_REPO }}
       GH_REPO2: ${{ vars.GH_REPO2 }}
     secrets: inherit
+
+  status:
+    runs-on: ubuntu-latest
+    needs: [aws, oci]
+    if: always()
+    steps:
+      - name: Check all jobs status
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') }}"   == "true" ||
+                "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            exit 1
+          fi

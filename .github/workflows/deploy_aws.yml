@@ -1,0 +1,79 @@
+on:
+  workflow_call:
+    inputs:
+      ENV_NAME:
+        required: true
+        type: string
+      TERRAFORM_DIRECTORY:
+        required: true
+        type: string
+      AWS_ACCOUNT_ID:
+        required: true
+        type: string
+      BUCKET_NAME:
+        required: true
+        type: string
+      GH_ORG:
+        required: true
+        type: string
+      GH_REPO:
+        required: true
+        type: string
+      GH_REPO2:
+        required: true
+        type: string
+      GH_REPO3:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.ENV_NAME }}
+    env:
+      AWS_REGION: eu-central-1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Show config
+        uses: ./.github/actions/show-config
+        with:
+          ENV_NAME: ${{ inputs.ENV_NAME }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Configure 'backend.tf' file
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+        run: |
+          cp backend.tf.example backend.tf
+          sed -i 's/"bucket"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
+          sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
+
+      - name: Configure 'terraform.tfvars' file
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
+        run: |
+          cp terraform.tfvars.example terraform.tfvars
+          sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
+          sed -i 's/"account_id"/"${{ inputs.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
+          sed -i 's/"env_name"/"${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"bucket_name"/"${{ inputs.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
+          sed -i 's/"github_org"/"${{ inputs.GH_ORG }}"/g' terraform.tfvars
+          sed -i 's/"github_repo"/"${{ inputs.GH_REPO }}"/g' terraform.tfvars
+          sed -i 's/"github_repo2"/"${{ inputs.GH_REPO2 }}"/g' terraform.tfvars
+          sed -i 's/"github_repo3"/"${{ inputs.GH_REPO3 }}"/g' terraform.tfvars
+
+      - name: Configure 'github_oidc.tf' file
+        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}/iam
+        if: inputs.ENV_NAME == 'prod'
+        run: cp github_oidc.tf.example github_oidc.tf
+
+      - name: Terraform Deploy
+        uses: ./.github/actions/terraform-deploy
+        with:
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}

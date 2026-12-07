@@ -19,7 +19,8 @@ jobs:
       - id: set-ENV_NAME
         run: |
           if [[ ("${{ github.event_name }}" == "pull_request" && "${{ github.base_ref }}" == "prod") ||
-                ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ]]; then
+                ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ||
+                true ]]; then # always prod, remove to use also staging
             echo "ENV_NAME=prod" >> "$GITHUB_OUTPUT"
           else
             echo "ENV_NAME=staging" >> "$GITHUB_OUTPUT"

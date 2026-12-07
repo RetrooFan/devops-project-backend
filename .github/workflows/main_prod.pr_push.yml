@@ -44,7 +44,7 @@ jobs:
 
   status:
     runs-on: ubuntu-latest
-    needs: [aws, oci]
+    needs: [setup, aws, oci]
     if: always()
     steps:
       - name: Check all jobs status

@@ -67,7 +67,8 @@ resource "oci_identity_policy" "terraform_deployers_policy" {
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage instances in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage vnics in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to use private-ips in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage public-ips in tenancy"
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage public-ips in tenancy",
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage volumes in tenancy"
   ]
 }
 

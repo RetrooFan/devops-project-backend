@@ -11,7 +11,7 @@ runs:
     - name: Terraform Format
       shell: bash
       working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
-      run: terraform fmt -check
+      run: terraform fmt -check -recursive
 
     - name: Terraform Init
       shell: bash

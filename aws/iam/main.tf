@@ -17,7 +17,7 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = [
+      values = [
         "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}",
         "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}",
         "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}"

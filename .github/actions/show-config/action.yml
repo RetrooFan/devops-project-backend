@@ -9,6 +9,6 @@ runs:
       shell: bash
       run: |
         echo
-        echo "Environment: ${{ inputs.ENV_NAME }}"
-        echo "Github event: ${{ github.event_name }}"
+        echo "ENV_NAME: ${{ inputs.ENV_NAME }}"
+        echo "EVENT_NAME: ${{ github.event_name }}"
         echo

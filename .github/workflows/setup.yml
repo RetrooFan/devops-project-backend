@@ -1,0 +1,21 @@
+on:
+  workflow_call:
+    outputs:
+      env_name:
+        value: ${{ jobs.setup.outputs.ENV_NAME }}
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      ENV_NAME: ${{ steps.set-ENV_NAME.outputs.ENV_NAME }}
+    steps:
+      - id: set-ENV_NAME
+        run: |
+          if [[ ("${{ github.event_name }}" == "pull_request" && "${{ github.base_ref }}" == "prod") ||
+                ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ||
+                 "${{ github.base_ref }}"   == 'main-prod'    || "${{ github.ref_name }}" == "main-prod" ]]; then
+            echo "ENV_NAME=prod" >> "$GITHUB_OUTPUT"
+          else
+            echo "ENV_NAME=staging" >> "$GITHUB_OUTPUT"
+          fi

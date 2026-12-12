@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   setup:
-    uses: ./.github/workflows/setup.yml
+    uses: retroofan/devops-project-cicd/.github/workflows/setup.yml@main
 
   aws:
     needs: setup

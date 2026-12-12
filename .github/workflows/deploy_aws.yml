@@ -31,24 +31,32 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Configure 'backend.tf' file
-        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
-        run: |
-          cp backend.tf.example backend.tf
-          sed -i 's/"bucket"/"${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' backend.tf
-          sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' backend.tf
+        uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        with:
+          FILE_NAME: backend.tf
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          VALUES: |
+            {
+              "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}",
+              "region": "${{ env.AWS_REGION }}"
+            }
 
       - name: Configure 'terraform.tfvars' file
-        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}
-        run: |
-          cp terraform.tfvars.example terraform.tfvars
-          sed -i 's/"region"/"${{ env.AWS_REGION }}"/g' terraform.tfvars
-          sed -i 's/"account_id"/"${{ vars.AWS_ACCOUNT_ID }}"/g' terraform.tfvars
-          sed -i 's/"env_name"/"${{ inputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"bucket_name"/"${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}"/g' terraform.tfvars
-          sed -i 's/"github_org"/"${{ vars.GH_ORG }}"/g' terraform.tfvars
-          sed -i 's/"github_repo"/"${{ vars.GH_REPO }}"/g' terraform.tfvars
-          sed -i 's/"github_repo2"/"${{ vars.GH_REPO2 }}"/g' terraform.tfvars
-          sed -i 's/"github_repo3"/"${{ vars.GH_REPO3 }}"/g' terraform.tfvars
+        uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        with:
+          FILE_NAME: terraform.tfvars
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          VALUES: |
+            {
+              "region": "${{ env.AWS_REGION }}",
+              "account_id": "${{ vars.AWS_ACCOUNT_ID }}",
+              "env_name": "${{ inputs.ENV_NAME }}",
+              "bucket_name": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}",
+              "github_org": "${{ vars.GH_ORG }}",
+              "github_repo": "${{ vars.GH_REPO }}",
+              "github_repo2": "${{ vars.GH_REPO2 }}",
+              "github_repo3": "${{ vars.GH_REPO3 }}"
+            }
 
       - name: Configure 'github_oidc.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main

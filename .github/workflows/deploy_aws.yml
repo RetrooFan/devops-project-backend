@@ -51,9 +51,11 @@ jobs:
           sed -i 's/"github_repo3"/"${{ vars.GH_REPO3 }}"/g' terraform.tfvars
 
       - name: Configure 'github_oidc.tf' file
-        working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}/iam
+        uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         if: inputs.ENV_NAME == 'prod'
-        run: cp github_oidc.tf.example github_oidc.tf
+        with:
+          FILE_NAME: github_oidc.tf
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}/iam
 
       - name: Terraform Plan
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main

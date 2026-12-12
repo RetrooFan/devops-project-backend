@@ -60,7 +60,7 @@ jobs:
         run: cp github_idcs.tf.example github_idcs.tf
 
       - name: Terraform Plan
-        uses: ./.github/actions/terraform-plan
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 

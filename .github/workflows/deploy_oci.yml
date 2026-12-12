@@ -32,7 +32,7 @@ jobs:
           domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
           oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
           oci_region: ${{ env.OCI_REGION }}
-          oci_profile: 'DEFAULT'
+          oci_profile: DEFAULT
 
       - name: Configure 'backend.tf' file
         working-directory: ${{ inputs.TERRAFORM_DIRECTORY }}

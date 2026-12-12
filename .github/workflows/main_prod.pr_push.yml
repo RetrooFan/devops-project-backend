@@ -32,4 +32,4 @@ jobs:
 
   status:
     needs: [setup, aws, oci]
-    uses: ./.github/workflows/status.yml
+    uses: retroofan/devops-project-cicd/.github/workflows/status.yml@main

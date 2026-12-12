@@ -16,13 +16,13 @@ jobs:
       AWS_REGION: eu-central-1
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
       - name: Show config
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
+
+      - name: Checkout
+        uses: actions/checkout@v5
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6

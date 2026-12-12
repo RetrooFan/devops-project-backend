@@ -17,13 +17,13 @@ jobs:
       OCI_CLI_AUTH: security_token
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
       - name: Show config
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
+
+      - name: Checkout
+        uses: actions/checkout@v5
 
       - name: Configure OCI credentials
         uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0

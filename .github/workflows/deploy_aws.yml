@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Show config
-        uses: ./.github/actions/show-config
+        uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
 

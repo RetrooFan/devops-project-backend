@@ -43,7 +43,7 @@ jobs:
           TERRAFORM_DIRECTORY: ./oci
 
       - name: Download Plan Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: ${{ inputs.ARTIFACT_NAME }}
           path: ./oci

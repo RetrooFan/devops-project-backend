@@ -50,5 +50,5 @@ jobs:
     secrets: inherit
 
   status:
-    needs: [aws-plan, oci-plan]
+    needs: [aws-apply, oci-apply]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main

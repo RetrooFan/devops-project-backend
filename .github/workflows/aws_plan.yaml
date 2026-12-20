@@ -7,13 +7,16 @@ on:
       ARTIFACT_NAME:
         required: true
         type: string
+      AWS_REGION:
+        required: true
+        type: string
 
 jobs:
   plan:
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
-      AWS_REGION: eu-central-1
+      AWS_REGION: ${{ inputs.AWS_REGION }}
 
     steps:
       - name: Show config

@@ -7,13 +7,16 @@ on:
       ARTIFACT_NAME:
         required: true
         type: string
+      OCI_REGION:
+        required: true
+        type: string
 
 jobs:
   plan:
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
-      OCI_REGION: eu-frankfurt-1
+      OCI_REGION: ${{ inputs.OCI_REGION }}
       OCI_CLI_AUTH: security_token
 
     steps:

@@ -65,10 +65,14 @@ jobs:
           FILE_NAME: github_oidc.tf
           TERRAFORM_DIRECTORY: ./aws/iam
 
-      - name: Terraform Plan
-        uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
+      - name: Terraform Init
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-init@main
         with:
           TERRAFORM_DIRECTORY: ./aws
+
+      - name: Terraform Plan
+        working-directory: ./aws
+        run: terraform plan -out=tfplan
 
       - name: Upload Prod Plan Artifacts
         uses: actions/upload-artifact@v4

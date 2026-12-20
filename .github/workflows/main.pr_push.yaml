@@ -53,7 +53,7 @@ jobs:
     needs: aws-apply-staging
     uses: ./.github/workflows/aws_plan.yaml
     with:
-      ENV_NAME: prod
+      ENV_NAME: prod-plan
       ARTIFACT_NAME: aws-tfplan-prod
       AWS_REGION: eu-central-1
     secrets: inherit
@@ -62,7 +62,7 @@ jobs:
     needs: oci-apply-staging
     uses: ./.github/workflows/oci_plan.yaml
     with:
-      ENV_NAME: prod
+      ENV_NAME: prod-plan
       ARTIFACT_NAME: oci-tfplan-prod
       OCI_REGION: eu-frankfurt-1
     secrets: inherit

@@ -15,13 +15,13 @@ permissions:
   id-token: write
 
 jobs:
-  aws:
+  aws-plan:
     uses: ./.github/workflows/plan_aws.yaml
     with:
       ENV_NAME: staging
     secrets: inherit
 
-  oci:
+  oci-plan:
     uses: ./.github/workflows/plan_oci.yaml
     with:
       ENV_NAME: staging

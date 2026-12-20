@@ -73,6 +73,26 @@ jobs:
       TERRAFORM_APPLY: false
     secrets: inherit
 
+  aws-apply-prod:
+    needs: aws-plan-prod
+    uses: ./.github/workflows/aws_plan_apply.yaml
+    with:
+      ENV_NAME: prod
+      ARTIFACT_NAME: aws-tfplan-prod
+      AWS_REGION: eu-central-1
+      TERRAFORM_APPLY: true
+    secrets: inherit
+
+  oci-apply-prod:
+    needs: oci-plan-prod
+    uses: ./.github/workflows/oci_plan_apply.yaml
+    with:
+      ENV_NAME: prod
+      ARTIFACT_NAME: oci-tfplan-prod
+      OCI_REGION: eu-frankfurt-1
+      TERRAFORM_APPLY: true
+    secrets: inherit
+
   status:
-    needs: [aws-plan-prod, oci-plan-prod]
+    needs: [aws-apply-prod, oci-apply-prod]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main

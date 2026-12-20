@@ -13,6 +13,9 @@ on:
       TERRAFORM_APPLY:
         required: true
         type: boolean
+      SAVE_ARTIFACT:
+        default: true
+        type: boolean
 
 jobs:
   plan:
@@ -84,7 +87,7 @@ jobs:
 
       - name: Upload Plan Artifact
         uses: actions/upload-artifact@v6
-        if: inputs.TERRAFORM_APPLY != true
+        if: inputs.TERRAFORM_APPLY != true && inputs.SAVE_ARTIFACT == true
         with:
           name: ${{ inputs.ARTIFACT_NAME }}
           path: ./aws/tfplan

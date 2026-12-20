@@ -1,3 +1,17 @@
+locals {
+  base_sub_values = [
+    "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}",
+    "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}",
+    "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}"
+  ]
+
+  prod_extra_sub_values = [
+    "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}-plan",
+    "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}-plan",
+    "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}-plan"
+  ]
+}
+
 data "aws_iam_policy_document" "github_actions_assume_role" {
   statement {
     effect  = "Allow"
@@ -17,11 +31,10 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}",
-        "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}",
-        "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}"
-      ]
+      values = concat(
+        local.base_sub_values,
+        var.env_name == "prod" ? local.prod_extra_sub_values : []
+      )
     }
   }
 }

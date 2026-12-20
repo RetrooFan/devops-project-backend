@@ -49,6 +49,24 @@ jobs:
       OCI_REGION: eu-frankfurt-1
     secrets: inherit
 
+  aws-plan-prod:
+    needs: aws-apply-staging
+    uses: ./.github/workflows/aws_plan.yaml
+    with:
+      ENV_NAME: prod
+      ARTIFACT_NAME: aws-tfplan-prod
+      AWS_REGION: eu-central-1
+    secrets: inherit
+
+  oci-plan-prod:
+    needs: oci-apply-staging
+    uses: ./.github/workflows/oci_plan.yaml
+    with:
+      ENV_NAME: prod
+      ARTIFACT_NAME: oci-tfplan-prod
+      OCI_REGION: eu-frankfurt-1
+    secrets: inherit
+
   status:
-    needs: [aws-apply-staging, oci-apply-staging]
+    needs: [aws-plan-prod, oci-plan-prod]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main

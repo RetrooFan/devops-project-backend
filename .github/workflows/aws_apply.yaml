@@ -12,7 +12,7 @@ on:
         type: string
 
 jobs:
-  plan:
+  apply:
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:

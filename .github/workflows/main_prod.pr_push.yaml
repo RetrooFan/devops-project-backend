@@ -18,13 +18,13 @@ jobs:
   aws:
     uses: ./.github/workflows/plan_aws.yaml
     with:
-      ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
+      ENV_NAME: staging
     secrets: inherit
 
   oci:
     uses: ./.github/workflows/plan_oci.yaml
     with:
-      ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
+      ENV_NAME: staging
     secrets: inherit
 
   status:

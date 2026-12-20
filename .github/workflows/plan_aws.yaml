@@ -66,3 +66,12 @@ jobs:
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         with:
           TERRAFORM_DIRECTORY: ./aws
+
+      - name: Upload Prod Plan Artifacts
+        uses: actions/upload-artifact@v4
+        if: inputs.ENV_NAME == 'prod-plan'
+        with:
+          name: tfplan_aws
+          path: ./aws/tfplan
+          retention-days: 7
+          if-no-files-found: error

@@ -19,12 +19,14 @@ jobs:
     uses: ./.github/workflows/aws_plan.yaml
     with:
       ENV_NAME: staging
+      ARTIFACT_NAME: aws-tfplan-staging
     secrets: inherit
 
   oci-plan:
     uses: ./.github/workflows/oci_plan.yaml
     with:
       ENV_NAME: staging
+      ARTIFACT_NAME: oci-tfplan-staging
     secrets: inherit
 
   status:

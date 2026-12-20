@@ -4,6 +4,9 @@ on:
       ENV_NAME:
         required: true
         type: string
+      ARTIFACT_NAME:
+        required: true
+        type: string
 
 jobs:
   plan:
@@ -69,9 +72,8 @@ jobs:
 
       - name: Upload Prod Plan Artifacts
         uses: actions/upload-artifact@v4
-        if: inputs.ENV_NAME == 'prod-plan'
         with:
-          name: tfplan_aws
+          name: ${{ inputs.ARTIFACT_NAME }}
           path: ./aws/tfplan
           retention-days: 7
           if-no-files-found: error

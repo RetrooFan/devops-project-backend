@@ -46,7 +46,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: ${{ inputs.ARTIFACT_NAME }}
-          path: ./oci/tfplan
+          path: ./oci
 
       - name: Terraform Apply
         working-directory: ./oci

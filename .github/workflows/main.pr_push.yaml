@@ -16,17 +16,17 @@ permissions:
 
 jobs:
   aws-plan:
-    uses: ./.github/workflows/plan_aws.yaml
+    uses: ./.github/workflows/aws_plan.yaml
     with:
       ENV_NAME: staging
     secrets: inherit
 
   oci-plan:
-    uses: ./.github/workflows/plan_oci.yaml
+    uses: ./.github/workflows/oci_plan.yaml
     with:
       ENV_NAME: staging
     secrets: inherit
 
   status:
-    needs: [aws, oci]
+    needs: [aws-plan, oci-plan]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main

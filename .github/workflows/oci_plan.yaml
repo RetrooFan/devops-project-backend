@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
+      ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
       OCI_REGION: ${{ inputs.OCI_REGION }}
       OCI_CLI_AUTH: security_token
 
@@ -44,7 +45,7 @@ jobs:
           TERRAFORM_DIRECTORY: ./oci
           VALUES: |
             {
-              "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}",
+              "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
               "namespace": "${{ vars.OCI_NAMESPACE }}",
               "region": "${{ env.OCI_REGION }}"
             }
@@ -58,8 +59,8 @@ jobs:
             {
               "region": "${{ env.OCI_REGION }}",
               "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
-              "env_name": "${{ inputs.ENV_NAME }}",
-              "bucket_name": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME }}",
+              "env_name": "${{ env.ENV_NAME }}",
+              "bucket_name": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
               "github_org": "${{ vars.GH_ORG }}",
               "github_repo": "${{ vars.GH_REPO }}",
               "github_repo2": "${{ vars.GH_REPO2 }}"
@@ -67,7 +68,7 @@ jobs:
 
       - name: Configure './oci/identity/github_idcs.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
-        if: inputs.ENV_NAME == 'prod'
+        if: env.ENV_NAME == 'prod'
         with:
           FILE_NAME: github_idcs.tf
           TERRAFORM_DIRECTORY: ./oci/identity

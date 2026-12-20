@@ -7,9 +7,12 @@ on:
       ARTIFACT_NAME:
         required: true
         type: string
-      AWS_REGION:
+      OCI_REGION:
         required: true
         type: string
+      TERRAFORM_APPLY:
+        required: true
+        type: boolean
 
 jobs:
   plan:
@@ -17,7 +20,8 @@ jobs:
     environment: ${{ inputs.ENV_NAME }}
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
-      AWS_REGION: ${{ inputs.AWS_REGION }}
+      OCI_REGION: ${{ inputs.OCI_REGION }}
+      OCI_CLI_AUTH: security_token
 
     steps:
       - name: Show config
@@ -28,60 +32,77 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+      - name: Configure OCI credentials
+        uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
+          oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
+          domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
+          oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
+          oci_region: ${{ env.OCI_REGION }}
+          oci_profile: DEFAULT
 
-      - name: Configure './aws/backend.tf' file
+      - name: Configure './oci/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
           FILE_NAME: backend.tf
-          TERRAFORM_DIRECTORY: ./aws
+          TERRAFORM_DIRECTORY: ./oci
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "region": "${{ env.AWS_REGION }}"
+              "namespace": "${{ vars.OCI_NAMESPACE }}",
+              "region": "${{ env.OCI_REGION }}"
             }
 
-      - name: Configure './aws/terraform.tfvars' file
+      - name: Configure './oci/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
           FILE_NAME: terraform.tfvars
-          TERRAFORM_DIRECTORY: ./aws
+          TERRAFORM_DIRECTORY: ./oci
           VALUES: |
             {
-              "region": "${{ env.AWS_REGION }}",
-              "account_id": "${{ vars.AWS_ACCOUNT_ID }}",
+              "region": "${{ env.OCI_REGION }}",
+              "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
               "env_name": "${{ env.ENV_NAME }}",
               "bucket_name": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
               "github_org": "${{ vars.GH_ORG }}",
               "github_repo": "${{ vars.GH_REPO }}",
-              "github_repo2": "${{ vars.GH_REPO2 }}",
-              "github_repo3": "${{ vars.GH_REPO3 }}"
+              "github_repo2": "${{ vars.GH_REPO2 }}"
             }
 
-      - name: Configure './aws/iam/github_oidc.tf' file
+      - name: Configure './oci/identity/github_idcs.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         if: env.ENV_NAME == 'prod'
         with:
-          FILE_NAME: github_oidc.tf
-          TERRAFORM_DIRECTORY: ./aws/iam
+          FILE_NAME: github_idcs.tf
+          TERRAFORM_DIRECTORY: ./oci/identity
 
       - name: Terraform Init
         uses: retroofan/devops-project-cicd/.github/actions/terraform-init@main
         with:
-          TERRAFORM_DIRECTORY: ./aws
+          TERRAFORM_DIRECTORY: ./oci
 
       - name: Terraform Plan
-        working-directory: ./aws
+        working-directory: ./oci
+        if: inputs.TERRAFORM_APPLY != true
         run: terraform plan -out=tfplan
 
       - name: Upload Plan Artifact
         uses: actions/upload-artifact@v6
+        if: inputs.TERRAFORM_APPLY != true
         with:
           name: ${{ inputs.ARTIFACT_NAME }}
-          path: ./aws/tfplan
+          path: ./oci/tfplan
           retention-days: 7
           if-no-files-found: error
+
+      - name: Download Plan Artifact
+        uses: actions/download-artifact@v7
+        if: inputs.TERRAFORM_APPLY == true
+        with:
+          name: ${{ inputs.ARTIFACT_NAME }}
+          path: ./oci
+
+      - name: Terraform Apply
+        working-directory: ./oci
+        if: inputs.TERRAFORM_APPLY == true
+        run: terraform apply tfplan

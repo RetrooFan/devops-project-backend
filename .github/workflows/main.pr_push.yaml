@@ -15,7 +15,7 @@ permissions:
   id-token: write
 
 jobs:
-  aws-plan:
+  aws-plan-staging:
     uses: ./.github/workflows/aws_plan.yaml
     with:
       ENV_NAME: staging
@@ -23,7 +23,7 @@ jobs:
       AWS_REGION: eu-central-1
     secrets: inherit
 
-  oci-plan:
+  oci-plan-staging:
     uses: ./.github/workflows/oci_plan.yaml
     with:
       ENV_NAME: staging
@@ -31,8 +31,8 @@ jobs:
       OCI_REGION: eu-frankfurt-1
     secrets: inherit
 
-  aws-apply:
-    needs: aws-plan
+  aws-apply-staging:
+    needs: aws-plan-staging
     uses: ./.github/workflows/aws_apply.yaml
     with:
       ENV_NAME: staging
@@ -40,8 +40,8 @@ jobs:
       AWS_REGION: eu-central-1
     secrets: inherit
 
-  oci-apply:
-    needs: oci-plan
+  oci-apply-staging:
+    needs: oci-plan-staging
     uses: ./.github/workflows/oci_apply.yaml
     with:
       ENV_NAME: staging
@@ -50,5 +50,5 @@ jobs:
     secrets: inherit
 
   status:
-    needs: [aws-apply, oci-apply]
+    needs: [aws-apply-staging, oci-apply-staging]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main

@@ -68,4 +68,14 @@ resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
     rule  = "sub eq repo:${var.github_org}/${var.github_repo2}:environment:prod"
     value = oci_identity_domains_user.github_bot.id
   }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:prod-plan"
+    value = oci_identity_domains_user.github_bot.id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo2}:environment:prod-plan"
+    value = oci_identity_domains_user.github_bot.id
+  }
 }

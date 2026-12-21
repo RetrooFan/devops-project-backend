@@ -18,6 +18,7 @@ jobs:
     uses: ./.github/workflows/aws_plan_apply.yaml
     with:
       ENV_NAME: staging
+      TERRAFORM_DIRECTORY: ./aws
       ARTIFACT_NAME: aws-tfplan-staging
       AWS_REGION: eu-central-1
       TERRAFORM_APPLY: false
@@ -27,6 +28,7 @@ jobs:
     uses: ./.github/workflows/oci_plan_apply.yaml
     with:
       ENV_NAME: staging
+      TERRAFORM_DIRECTORY: ./oci
       ARTIFACT_NAME: oci-tfplan-staging
       OCI_REGION: eu-frankfurt-1
       TERRAFORM_APPLY: false
@@ -37,6 +39,7 @@ jobs:
     uses: ./.github/workflows/aws_plan_apply.yaml
     with:
       ENV_NAME: staging
+      TERRAFORM_DIRECTORY: ./aws
       ARTIFACT_NAME: aws-tfplan-staging
       AWS_REGION: eu-central-1
       TERRAFORM_APPLY: true
@@ -47,6 +50,7 @@ jobs:
     uses: ./.github/workflows/oci_plan_apply.yaml
     with:
       ENV_NAME: staging
+      TERRAFORM_DIRECTORY: ./oci
       ARTIFACT_NAME: oci-tfplan-staging
       OCI_REGION: eu-frankfurt-1
       TERRAFORM_APPLY: true
@@ -57,6 +61,7 @@ jobs:
     uses: ./.github/workflows/aws_plan_apply.yaml
     with:
       ENV_NAME: prod-plan
+      TERRAFORM_DIRECTORY: ./aws
       ARTIFACT_NAME: aws-tfplan-prod
       AWS_REGION: eu-central-1
       TERRAFORM_APPLY: false
@@ -67,6 +72,7 @@ jobs:
     uses: ./.github/workflows/oci_plan_apply.yaml
     with:
       ENV_NAME: prod-plan
+      TERRAFORM_DIRECTORY: ./oci
       ARTIFACT_NAME: oci-tfplan-prod
       OCI_REGION: eu-frankfurt-1
       TERRAFORM_APPLY: false
@@ -77,6 +83,7 @@ jobs:
     uses: ./.github/workflows/aws_plan_apply.yaml
     with:
       ENV_NAME: prod
+      TERRAFORM_DIRECTORY: ./aws
       ARTIFACT_NAME: aws-tfplan-prod
       AWS_REGION: eu-central-1
       TERRAFORM_APPLY: true
@@ -87,6 +94,7 @@ jobs:
     uses: ./.github/workflows/oci_plan_apply.yaml
     with:
       ENV_NAME: prod
+      TERRAFORM_DIRECTORY: ./oci
       ARTIFACT_NAME: oci-tfplan-prod
       OCI_REGION: eu-frankfurt-1
       TERRAFORM_APPLY: true

@@ -21,7 +21,7 @@ on:
         type: boolean
 
 jobs:
-  plan-apply:
+  aws:
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:

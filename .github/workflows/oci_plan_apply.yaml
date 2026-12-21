@@ -127,3 +127,22 @@ jobs:
         working-directory: ./oci
         if: inputs.TERRAFORM_APPLY == true
         run: terraform apply tfplan
+
+      - name: Delete Encrypted Plan Artifact
+        if: inputs.TERRAFORM_APPLY == true
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: context.runId,
+            });
+            const match = artifacts.data.artifacts.find(a => a.name === '${{ inputs.ARTIFACT_NAME }}');
+            if (match) {
+              await github.rest.actions.deleteArtifact({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                artifact_id: match.id,
+              });
+            }

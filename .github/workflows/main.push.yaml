@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   aws-plan-staging:
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws
@@ -27,7 +27,7 @@ jobs:
     secrets: inherit
 
   oci-plan-staging:
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci
@@ -38,7 +38,7 @@ jobs:
 
   aws-apply-staging:
     needs: aws-plan-staging
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws
@@ -49,7 +49,7 @@ jobs:
 
   oci-apply-staging:
     needs: oci-plan-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci
@@ -60,7 +60,7 @@ jobs:
 
   aws-plan-prod:
     needs: aws-apply-staging
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME: prod-plan
       TERRAFORM_DIRECTORY: ./aws
@@ -71,7 +71,7 @@ jobs:
 
   oci-plan-prod:
     needs: oci-apply-staging
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: prod-plan
       TERRAFORM_DIRECTORY: ./oci
@@ -82,7 +82,7 @@ jobs:
 
   aws-apply-prod:
     needs: aws-plan-prod
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME: prod
       TERRAFORM_DIRECTORY: ./aws
@@ -93,7 +93,7 @@ jobs:
 
   oci-apply-prod:
     needs: oci-plan-prod
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME: prod
       TERRAFORM_DIRECTORY: ./oci

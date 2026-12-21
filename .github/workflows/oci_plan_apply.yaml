@@ -89,7 +89,7 @@ jobs:
         if: inputs.TERRAFORM_APPLY != true
         run: terraform plan -out=tfplan
 
-      - name: Encrypt Terraform Plan
+      - name: Encrypt Plan
         working-directory: ./oci
         if: inputs.TERRAFORM_APPLY != true && inputs.SAVE_ARTIFACT == true
         env:

@@ -85,21 +85,39 @@ jobs:
         if: inputs.TERRAFORM_APPLY != true
         run: terraform plan -out=tfplan
 
-      - name: Upload Plan Artifact
+      - name: Encrypt Terraform Plan
+        working-directory: ./aws
+        if: inputs.TERRAFORM_APPLY != true && inputs.SAVE_ARTIFACT == true
+        env:
+          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
+        run: |
+          gpg --batch --yes --passphrase "$PLAN_ENCRYPTION_KEY" --symmetric --cipher-algo AES256 -o tfplan.gpg tfplan
+          rm -f tfplan
+
+      - name: Upload Encrypted Plan Artifact
         uses: actions/upload-artifact@v6
         if: inputs.TERRAFORM_APPLY != true && inputs.SAVE_ARTIFACT == true
         with:
           name: ${{ inputs.ARTIFACT_NAME }}
-          path: ./aws/tfplan
+          path: ./aws/tfplan.gpg
           retention-days: 1
           if-no-files-found: error
 
-      - name: Download Plan Artifact
+      - name: Download Encrypted Plan Artifact
         uses: actions/download-artifact@v7
         if: inputs.TERRAFORM_APPLY == true
         with:
           name: ${{ inputs.ARTIFACT_NAME }}
           path: ./aws
+
+      - name: Decrypt Terraform Plan
+        working-directory: ./aws
+        if: inputs.TERRAFORM_APPLY == true
+        env:
+          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
+        run: |
+          gpg --batch --yes --passphrase "$PLAN_ENCRYPTION_KEY" -d tfplan.gpg > tfplan
+          rm -f tfplan.gpg
 
       - name: Terraform Apply
         working-directory: ./aws

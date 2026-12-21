@@ -26,7 +26,6 @@ jobs:
     environment: ${{ inputs.ENV_NAME }}
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
-      OCI_REGION: ${{ inputs.OCI_REGION }}
       OCI_CLI_AUTH: security_token
 
     steps:
@@ -44,7 +43,7 @@ jobs:
           oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
           domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
           oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
-          oci_region: ${{ env.OCI_REGION }}
+          oci_region: ${{ inputs.OCI_REGION }}
           oci_profile: DEFAULT
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
@@ -56,7 +55,7 @@ jobs:
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
               "namespace": "${{ vars.OCI_NAMESPACE }}",
-              "region": "${{ env.OCI_REGION }}"
+              "region": "${{ inputs.OCI_REGION }}"
             }
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
@@ -66,7 +65,7 @@ jobs:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           VALUES: |
             {
-              "region": "${{ env.OCI_REGION }}",
+              "region": "${{ inputs.OCI_REGION }}",
               "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
               "env_name": "${{ env.ENV_NAME }}",
               "bucket_name": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",

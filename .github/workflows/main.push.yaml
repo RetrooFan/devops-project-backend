@@ -23,6 +23,7 @@ jobs:
       ARTIFACT_NAME: aws-tfplan-staging
       AWS_REGION: eu-central-1
       TERRAFORM_APPLY: false
+      SAVE_ARTIFACT: true
     secrets: inherit
 
   oci-plan-staging:
@@ -32,6 +33,7 @@ jobs:
       ARTIFACT_NAME: oci-tfplan-staging
       OCI_REGION: eu-frankfurt-1
       TERRAFORM_APPLY: false
+      SAVE_ARTIFACT: true
     secrets: inherit
 
   aws-apply-staging:

@@ -107,42 +107,10 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      - name: Download Encrypted Plan Artifact
-        uses: actions/download-artifact@v7
-        if: inputs.TERRAFORM_APPLY == true
-        with:
-          name: ${{ inputs.ARTIFACT_NAME }}
-          path: ./oci
-
-      - name: Decrypt Terraform Plan
-        working-directory: ./oci
-        if: inputs.TERRAFORM_APPLY == true
-        env:
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
-        run: |
-          gpg --batch --yes --passphrase "$PLAN_ENCRYPTION_KEY" -d tfplan.gpg > tfplan
-          rm -f tfplan.gpg
-
       - name: Terraform Apply
-        working-directory: ./oci
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
         if: inputs.TERRAFORM_APPLY == true
-        run: terraform apply tfplan
-
-      - name: Delete Encrypted Plan Artifact
-        if: inputs.TERRAFORM_APPLY == true
-        uses: actions/github-script@v8
         with:
-          script: |
-            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: context.runId,
-            });
-            const match = artifacts.data.artifacts.find(a => a.name === '${{ inputs.ARTIFACT_NAME }}');
-            if (match) {
-              await github.rest.actions.deleteArtifact({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                artifact_id: match.id,
-              });
-            }
+          TERRAFORM_DIRECTORY: ./oci
+          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
+          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}

@@ -4,6 +4,9 @@ on:
       ENV_NAME:
         required: true
         type: string
+      TERRAFORM_DIRECTORY:
+        required: true
+        type: string
       ARTIFACT_NAME:
         required: true
         type: string
@@ -23,7 +26,6 @@ jobs:
     environment: ${{ inputs.ENV_NAME }}
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
-      OCI_REGION: ${{ inputs.OCI_REGION }}
       OCI_CLI_AUTH: security_token
 
     steps:
@@ -41,29 +43,29 @@ jobs:
           oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
           domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
           oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
-          oci_region: ${{ env.OCI_REGION }}
+          oci_region: ${{ inputs.OCI_REGION }}
           oci_profile: DEFAULT
 
-      - name: Configure './oci/backend.tf' file
+      - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
           FILE_NAME: backend.tf
-          TERRAFORM_DIRECTORY: ./oci
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
               "namespace": "${{ vars.OCI_NAMESPACE }}",
-              "region": "${{ env.OCI_REGION }}"
+              "region": "${{ inputs.OCI_REGION }}"
             }
 
-      - name: Configure './oci/terraform.tfvars' file
+      - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
           FILE_NAME: terraform.tfvars
-          TERRAFORM_DIRECTORY: ./oci
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           VALUES: |
             {
-              "region": "${{ env.OCI_REGION }}",
+              "region": "${{ inputs.OCI_REGION }}",
               "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
               "env_name": "${{ env.ENV_NAME }}",
               "bucket_name": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
@@ -72,23 +74,23 @@ jobs:
               "github_repo2": "${{ vars.GH_REPO2 }}"
             }
 
-      - name: Configure './oci/identity/github_idcs.tf' file
+      - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/identity/github_idcs.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         if: env.ENV_NAME == 'prod'
         with:
           FILE_NAME: github_idcs.tf
-          TERRAFORM_DIRECTORY: ./oci/identity
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}/identity
 
       - name: Setup Terraform, Terraform Format, Terraform Init
         uses: retroofan/devops-project-cicd/.github/actions/terraform-init@main
         with:
-          TERRAFORM_DIRECTORY: ./oci
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
       - name: Terraform Plan, Encrypt Plan, Upload Encrypted Plan Artifact
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         if: inputs.TERRAFORM_APPLY != true
         with:
-          TERRAFORM_DIRECTORY: ./oci
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
           PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
           SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
@@ -97,6 +99,6 @@ jobs:
         uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
         if: inputs.TERRAFORM_APPLY == true
         with:
-          TERRAFORM_DIRECTORY: ./oci
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
           PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}

@@ -2,7 +2,7 @@ name: "Terraform"
 
 on:
   pull_request:
-    branches: [main2]
+    branches: [main]
 
 permissions:
   contents: read

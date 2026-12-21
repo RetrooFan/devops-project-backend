@@ -85,27 +85,13 @@ jobs:
           TERRAFORM_DIRECTORY: ./oci
 
       - name: Terraform Plan
-        working-directory: ./oci
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         if: inputs.TERRAFORM_APPLY != true
-        run: terraform plan -out=tfplan
-
-      - name: Encrypt Plan
-        working-directory: ./oci
-        if: inputs.TERRAFORM_APPLY != true && inputs.SAVE_ARTIFACT == true
-        env:
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
-        run: |
-          gpg --batch --yes --passphrase "$PLAN_ENCRYPTION_KEY" --symmetric --cipher-algo AES256 -o tfplan.gpg tfplan
-          rm -f tfplan
-
-      - name: Upload Encrypted Plan Artifact
-        uses: actions/upload-artifact@v6
-        if: inputs.TERRAFORM_APPLY != true && inputs.SAVE_ARTIFACT == true
         with:
-          name: ${{ inputs.ARTIFACT_NAME }}
-          path: ./oci/tfplan.gpg
-          retention-days: 1
-          if-no-files-found: error
+          TERRAFORM_DIRECTORY: ./oci
+          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
+          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
+          SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
 
       - name: Terraform Apply
         uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main

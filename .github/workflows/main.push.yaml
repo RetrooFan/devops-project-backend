@@ -34,8 +34,12 @@ jobs:
       OCI_REGION: eu-frankfurt-1
     secrets: inherit
 
+  staging-ready:
+    needs: [aws-staging, oci-staging]
+    uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
+
   aws-prod:
-    needs: aws-staging
+    needs: staging-ready
     uses: ./.github/workflows/aws.yaml
     with:
       ENV_NAME_PLAN: prod-plan
@@ -46,7 +50,7 @@ jobs:
     secrets: inherit
 
   oci-prod:
-    needs: oci-staging
+    needs: staging-ready
     uses: ./.github/workflows/oci.yaml
     with:
       ENV_NAME_PLAN: prod-plan

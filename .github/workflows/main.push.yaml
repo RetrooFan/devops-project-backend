@@ -38,7 +38,7 @@ jobs:
 
   aws-apply-staging:
     needs: aws-plan-staging
-    uses: ./.github/workflows/aws_plan.yaml
+    uses: ./.github/workflows/aws_apply.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws
@@ -82,7 +82,7 @@ jobs:
 
   aws-apply-prod:
     needs: aws-plan-prod
-    uses: ./.github/workflows/aws_plan.yaml
+    uses: ./.github/workflows/aws_apply.yaml
     with:
       ENV_NAME: prod
       TERRAFORM_DIRECTORY: ./aws

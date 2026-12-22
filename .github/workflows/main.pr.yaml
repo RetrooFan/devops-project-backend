@@ -21,7 +21,7 @@ jobs:
     secrets: inherit
 
   oci-plan-staging:
-    uses: ./.github/workflows/oci.yaml
+    uses: ./.github/workflows/oci_plan.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci

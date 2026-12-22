@@ -13,15 +13,12 @@ on:
       OCI_REGION:
         required: true
         type: string
-      TERRAFORM_APPLY:
-        required: true
-        type: boolean
       SAVE_ARTIFACT:
         default: true
         type: boolean
 
 jobs:
-  oci:
+  oci-plan:
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
@@ -88,17 +85,8 @@ jobs:
 
       - name: Terraform Plan, Encrypt Plan, Upload Encrypted Plan Artifact
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
-        if: inputs.TERRAFORM_APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
           PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
           SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
-
-      - name: Download Encrypted Plan Artifact, Decrypt Plan, Terraform Apply, Delete Encrypted Plan Artifact
-        uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
-        if: inputs.TERRAFORM_APPLY == true
-        with:
-          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}

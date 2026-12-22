@@ -20,6 +20,11 @@ jobs:
     environment: ${{ inputs.ENV_NAME }}
 
     steps:
+      - name: Show config
+        uses: retroofan/devops-project-cicd/.github/actions/show-config@main
+        with:
+          ENV_NAME: ${{ inputs.ENV_NAME }}
+
       - name: Checkout
         uses: actions/checkout@v5
 

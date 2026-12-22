@@ -28,11 +28,19 @@ jobs:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ inputs.AWS_REGION }}
+
+      - name: Setup Terraform, Terraform Format, Terraform Init
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-init@main
+        with:
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
       - name: Download Encrypted Plan Artifact, Decrypt Plan, Terraform Apply, Delete Encrypted Plan Artifact
         uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main

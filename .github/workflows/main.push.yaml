@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   aws-plan-staging:
-    uses: ./.github/workflows/aws.yaml
+    uses: ./.github/workflows/aws_plan.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws
@@ -38,7 +38,7 @@ jobs:
 
   aws-apply-staging:
     needs: aws-plan-staging
-    uses: ./.github/workflows/aws.yaml
+    uses: ./.github/workflows/aws_plan.yaml
     with:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws
@@ -60,7 +60,7 @@ jobs:
 
   aws-plan-prod:
     needs: aws-apply-staging
-    uses: ./.github/workflows/aws.yaml
+    uses: ./.github/workflows/aws_plan.yaml
     with:
       ENV_NAME: prod-plan
       TERRAFORM_DIRECTORY: ./aws
@@ -82,7 +82,7 @@ jobs:
 
   aws-apply-prod:
     needs: aws-plan-prod
-    uses: ./.github/workflows/aws.yaml
+    uses: ./.github/workflows/aws_plan.yaml
     with:
       ENV_NAME: prod
       TERRAFORM_DIRECTORY: ./aws

@@ -68,16 +68,16 @@ jobs:
       TERRAFORM_APPLY: true
     secrets: inherit
 
-  aws-plan-prod:
-    needs: aws-staging
-    uses: ./.github/workflows/aws_plan.yaml
-    with:
-      ENV_NAME: prod-plan
-      TERRAFORM_DIRECTORY: ./aws
-      ARTIFACT_NAME: aws-tfplan-prod
-      AWS_REGION: eu-central-1
-      TERRAFORM_APPLY: false
-    secrets: inherit
+  # aws-plan-prod:
+  #   needs: aws-staging
+  #   uses: ./.github/workflows/aws_plan.yaml
+  #   with:
+  #     ENV_NAME: prod-plan
+  #     TERRAFORM_DIRECTORY: ./aws
+  #     ARTIFACT_NAME: aws-tfplan-prod
+  #     AWS_REGION: eu-central-1
+  #     TERRAFORM_APPLY: false
+  #   secrets: inherit
 
   oci-plan-prod:
     needs: oci-apply-staging
@@ -90,15 +90,26 @@ jobs:
       TERRAFORM_APPLY: false
     secrets: inherit
 
-  aws-apply-prod:
-    needs: aws-plan-prod
-    uses: ./.github/workflows/aws_apply.yaml
+  # aws-apply-prod:
+  #   needs: aws-plan-prod
+  #   uses: ./.github/workflows/aws_apply.yaml
+  #   with:
+  #     ENV_NAME: prod
+  #     TERRAFORM_DIRECTORY: ./aws
+  #     ARTIFACT_NAME: aws-tfplan-prod
+  #     AWS_REGION: eu-central-1
+  #     TERRAFORM_APPLY: true
+  #   secrets: inherit
+
+  aws-prod:
+    needs: aws-staging
+    uses: ./.github/workflows/aws.yaml
     with:
-      ENV_NAME: prod
+      ENV_NAME_PLAN: prod-plan
+      ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./aws
       ARTIFACT_NAME: aws-tfplan-prod
       AWS_REGION: eu-central-1
-      TERRAFORM_APPLY: true
     secrets: inherit
 
   oci-apply-prod:
@@ -113,5 +124,5 @@ jobs:
     secrets: inherit
 
   status:
-    needs: [aws-apply-prod, oci-apply-prod]
+    needs: [aws-prod, oci-apply-prod]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main

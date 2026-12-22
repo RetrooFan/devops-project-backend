@@ -14,37 +14,6 @@ permissions:
   actions: write
 
 jobs:
-  # aws-plan-staging:
-  #   uses: ./.github/workflows/aws_plan.yaml
-  #   with:
-  #     ENV_NAME: staging
-  #     TERRAFORM_DIRECTORY: ./aws
-  #     ARTIFACT_NAME: aws-tfplan-staging
-  #     AWS_REGION: eu-central-1
-  #     TERRAFORM_APPLY: false
-  #   secrets: inherit
-
-  # oci-plan-staging:
-  #   uses: ./.github/workflows/oci.yaml
-  #   with:
-  #     ENV_NAME: staging
-  #     TERRAFORM_DIRECTORY: ./oci
-  #     ARTIFACT_NAME: oci-tfplan-staging
-  #     OCI_REGION: eu-frankfurt-1
-  #     TERRAFORM_APPLY: false
-  #   secrets: inherit
-
-  # aws-apply-staging:
-  #   needs: aws-plan-staging
-  #   uses: ./.github/workflows/aws_apply.yaml
-  #   with:
-  #     ENV_NAME: staging
-  #     TERRAFORM_DIRECTORY: ./aws
-  #     ARTIFACT_NAME: aws-tfplan-staging
-  #     AWS_REGION: eu-central-1
-  #     TERRAFORM_APPLY: true
-  #   secrets: inherit
-
   aws-staging:
     uses: ./.github/workflows/aws.yaml
     with:
@@ -54,17 +23,6 @@ jobs:
       ARTIFACT_NAME: aws-tfplan-staging
       AWS_REGION: eu-central-1
     secrets: inherit
-
-  # oci-apply-staging:
-  #   needs: oci-plan-staging
-  #   uses: ./.github/workflows/oci.yaml
-  #   with:
-  #     ENV_NAME: staging
-  #     TERRAFORM_DIRECTORY: ./oci
-  #     ARTIFACT_NAME: oci-tfplan-staging
-  #     OCI_REGION: eu-frankfurt-1
-  #     TERRAFORM_APPLY: true
-  #   secrets: inherit
 
   oci-staging:
     uses: ./.github/workflows/oci.yaml
@@ -76,39 +34,6 @@ jobs:
       OCI_REGION: eu-frankfurt-1
     secrets: inherit
 
-  # aws-plan-prod:
-  #   needs: aws-staging
-  #   uses: ./.github/workflows/aws_plan.yaml
-  #   with:
-  #     ENV_NAME: prod-plan
-  #     TERRAFORM_DIRECTORY: ./aws
-  #     ARTIFACT_NAME: aws-tfplan-prod
-  #     AWS_REGION: eu-central-1
-  #     TERRAFORM_APPLY: false
-  #   secrets: inherit
-
-  # oci-plan-prod:
-  #   needs: oci-apply-staging
-  #   uses: ./.github/workflows/oci.yaml
-  #   with:
-  #     ENV_NAME: prod-plan
-  #     TERRAFORM_DIRECTORY: ./oci
-  #     ARTIFACT_NAME: oci-tfplan-prod
-  #     OCI_REGION: eu-frankfurt-1
-  #     TERRAFORM_APPLY: false
-  #   secrets: inherit
-
-  # aws-apply-prod:
-  #   needs: aws-plan-prod
-  #   uses: ./.github/workflows/aws_apply.yaml
-  #   with:
-  #     ENV_NAME: prod
-  #     TERRAFORM_DIRECTORY: ./aws
-  #     ARTIFACT_NAME: aws-tfplan-prod
-  #     AWS_REGION: eu-central-1
-  #     TERRAFORM_APPLY: true
-  #   secrets: inherit
-
   aws-prod:
     needs: aws-staging
     uses: ./.github/workflows/aws.yaml
@@ -119,17 +44,6 @@ jobs:
       ARTIFACT_NAME: aws-tfplan-prod
       AWS_REGION: eu-central-1
     secrets: inherit
-
-  # oci-apply-prod:
-  #   needs: oci-plan-prod
-  #   uses: ./.github/workflows/oci.yaml
-  #   with:
-  #     ENV_NAME: prod
-  #     TERRAFORM_DIRECTORY: ./oci
-  #     ARTIFACT_NAME: oci-tfplan-prod
-  #     OCI_REGION: eu-frankfurt-1
-  #     TERRAFORM_APPLY: true
-  #   secrets: inherit
 
   oci-prod:
     needs: oci-staging

@@ -1,3 +1,87 @@
+data "oci_identity_domains_apps" "github_oidc_app_dev" {
+  idcs_endpoint = local.idcs_endpoint
+  app_filter    = "displayName eq \"github-oidc-exchange-client-dev\""
+}
+
+data "oci_identity_domains_apps" "github_oidc_app_staging" {
+  idcs_endpoint = local.idcs_endpoint
+  app_filter    = "displayName eq \"github-oidc-exchange-client-staging\""
+}
+
+data "oci_identity_domains_users" "github_bot_dev" {
+  idcs_endpoint = local.idcs_endpoint
+  user_filter   = "userName eq \"github-tf-bot-dev\""
+}
+
+data "oci_identity_domains_users" "github_bot_staging" {
+  idcs_endpoint = local.idcs_endpoint
+  user_filter   = "userName eq \"github-tf-bot-staging\""
+}
+
+resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
+  count = var.env_name == "prod" ? 1 : 0
+
+  idcs_endpoint = local.idcs_endpoint
+  schemas       = ["urn:ietf:params:scim:schemas:oracle:idcs:IdentityPropagationTrust"]
+
+  name        = "GitHubActionsTrust"
+  description = "Zaufanie OIDC dla potoków GitHub Actions"
+  type        = "JWT"
+  active      = true
+
+  issuer              = "https://token.actions.githubusercontent.com"
+  public_key_endpoint = "https://token.actions.githubusercontent.com/.well-known/jwks"
+  allow_impersonation = true
+
+  oauth_clients = [
+    data.oci_identity_domains_apps.github_oidc_app_dev.apps[0].name,
+    data.oci_identity_domains_apps.github_oidc_app_staging.apps[0].name,
+    oci_identity_domains_app.github_oidc_app.name
+  ]
+
+  attribute_sets = ["all"]
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:dev"
+    value = data.oci_identity_domains_users.github_bot_dev.users[0].id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo2}:environment:dev"
+    value = data.oci_identity_domains_users.github_bot_dev.users[0].id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:staging"
+    value = data.oci_identity_domains_users.github_bot_staging.users[0].id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo2}:environment:staging"
+    value = data.oci_identity_domains_users.github_bot_staging.users[0].id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:prod"
+    value = oci_identity_domains_user.github_bot.id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo2}:environment:prod"
+    value = oci_identity_domains_user.github_bot.id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo}:environment:prod-plan"
+    value = oci_identity_domains_user.github_bot.id
+  }
+
+  impersonation_service_users {
+    rule  = "sub eq repo:${var.github_org}/${var.github_repo2}:environment:prod-plan"
+    value = oci_identity_domains_user.github_bot.id
+  }
+}
+
 resource "oci_identity_policy" "objectstorage_service_policy" {
   compartment_id = var.compartment_ocid
   name           = "objectstorage-frankfurt-service-policy-${var.env_name}"

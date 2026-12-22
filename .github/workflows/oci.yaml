@@ -1,0 +1,38 @@
+on:
+  workflow_call:
+    inputs:
+      ENV_NAME_PLAN:
+        required: true
+        type: string
+      ENV_NAME_APPLY:
+        required: true
+        type: string
+      TERRAFORM_DIRECTORY:
+        required: true
+        type: string
+      ARTIFACT_NAME:
+        required: true
+        type: string
+      OCI_REGION:
+        required: true
+        type: string
+
+jobs:
+  oci-plan:
+    uses: ./.github/workflows/oci_plan.yaml
+    with:
+      ENV_NAME: ${{ inputs.ENV_NAME_PLAN }}
+      TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+      ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
+      OCI_REGION: ${{ inputs.OCI_REGION }}
+    secrets: inherit
+
+  oci-apply:
+    needs: oci-plan
+    uses: ./.github/workflows/oci_apply.yaml
+    with:
+      ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
+      TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+      ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
+      OCI_REGION: ${{ inputs.OCI_REGION }}
+    secrets: inherit

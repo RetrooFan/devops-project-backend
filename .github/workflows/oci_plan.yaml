@@ -71,13 +71,6 @@ jobs:
               "github_repo2": "${{ vars.GH_REPO2 }}"
             }
 
-      - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/identity/github_idcs.tf' file
-        uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
-        if: env.ENV_NAME == 'prod'
-        with:
-          FILE_NAME: github_idcs.tf
-          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}/identity
-
       - name: Setup Terraform, Terraform Format, Terraform Init
         uses: retroofan/devops-project-cicd/.github/actions/terraform-init@main
         with:

@@ -8,7 +8,10 @@ locals {
   prod_extra_sub_values = [
     "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}-plan",
     "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}-plan",
-    "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}-plan"
+    "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}-plan",
+    "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/?",
+    "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/??",
+    "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/???"
   ]
 }
 

@@ -26,7 +26,7 @@ resource "aws_iam_openid_connect_provider" "github" {
   thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1c58a3a8518e8759bf075b76b750d4f2df264fcd"]
 }
 
-data "aws_iam_policy_document" "github_actions_assume_role" {
+data "aws_iam_policy_document" "github_actions_assume_role_terraform" {
   statement {
     effect  = "Allow"
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -61,42 +61,68 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
   }
 }
 
-resource "aws_iam_role" "github_actions_terraform_backend" {
+data "aws_iam_policy_document" "github_actions_assume_role_ecr" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = ["arn:aws:iam::${var.account_id}:oidc-provider/token.actions.githubusercontent.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "token.actions.githubusercontent.com:sub"
+      values = concat(
+        var.env_name == "prod" ? local.prod_version_sub_values : []
+      )
+    }
+  }
+}
+
+resource "aws_iam_role" "github_actions_backend" {
   name               = "github-actions-terraform-backend-${var.env_name}"
-  assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
+  assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_terraform.json
 }
 
 resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_s3_full_access" {
-  role       = aws_iam_role.github_actions_terraform_backend.name
+  role       = aws_iam_role.github_actions_backend.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
 }
 
 resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_iam_full_access" {
-  role       = aws_iam_role.github_actions_terraform_backend.name
+  role       = aws_iam_role.github_actions_backend.name
   policy_arn = "arn:aws:iam::aws:policy/IAMFullAccess"
 }
 
-resource "aws_iam_role" "github_actions_terraform_infra" {
+resource "aws_iam_role" "github_actions_infra" {
   name               = "github-actions-terraform-infra-${var.env_name}"
-  assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
+  assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_terraform.json
 }
 
 resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_s3_full_access" {
-  role       = aws_iam_role.github_actions_terraform_infra.name
+  role       = aws_iam_role.github_actions_infra.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
 }
 
 resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_ecr_full_access" {
-  role       = aws_iam_role.github_actions_terraform_infra.name
+  role       = aws_iam_role.github_actions_infra.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
 }
 
-resource "aws_iam_role" "github_actions_ecr_push" {
+resource "aws_iam_role" "github_actions_app" {
   name               = "github-actions-ecr-push-${var.env_name}"
-  assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role.json
+  assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_ecr.json
 }
 
 resource "aws_iam_role_policy_attachment" "github_actions_ecr_push_ecr_power_user_access" {
-  role       = aws_iam_role.github_actions_ecr_push.name
+  role       = aws_iam_role.github_actions_app.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
 }

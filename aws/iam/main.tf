@@ -88,7 +88,7 @@ data "aws_iam_policy_document" "github_actions_assume_role_ecr" {
 }
 
 resource "aws_iam_role" "github_actions_backend" {
-  name               = "github-actions-terraform-backend-${var.env_name}"
+  name               = "github-actions-backend-${var.env_name}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_terraform.json
 }
 
@@ -103,7 +103,7 @@ resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_iam_
 }
 
 resource "aws_iam_role" "github_actions_infra" {
-  name               = "github-actions-terraform-infra-${var.env_name}"
+  name               = "github-actions-infra-${var.env_name}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_terraform.json
 }
 
@@ -118,7 +118,7 @@ resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_ecr_fu
 }
 
 resource "aws_iam_role" "github_actions_app" {
-  name               = "github-actions-ecr-push-${var.env_name}"
+  name               = "github-actions-app-${var.env_name}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_ecr.json
 }
 

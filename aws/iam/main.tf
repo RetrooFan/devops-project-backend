@@ -8,7 +8,10 @@ locals {
   prod_extra_sub_values = [
     "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}-plan",
     "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}-plan",
-    "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}-plan",
+    "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}-plan"
+  ]
+
+  prod_version_sub_values = [
     "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v?",
     "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v??",
     "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v???"
@@ -45,6 +48,14 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
       values = concat(
         local.base_sub_values,
         var.env_name == "prod" ? local.prod_extra_sub_values : []
+      )
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "token.actions.githubusercontent.com:sub"
+      values = concat(
+        var.env_name == "prod" ? local.prod_version_sub_values : []
       )
     }
   }

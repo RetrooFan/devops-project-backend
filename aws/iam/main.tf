@@ -50,14 +50,6 @@ data "aws_iam_policy_document" "github_actions_assume_role_terraform" {
         var.env_name == "prod" ? local.prod_extra_sub_values : []
       )
     }
-
-    condition {
-      test     = "StringLike"
-      variable = "token.actions.githubusercontent.com:sub"
-      values = concat(
-        var.env_name == "prod" ? local.prod_version_sub_values : []
-      )
-    }
   }
 }
 

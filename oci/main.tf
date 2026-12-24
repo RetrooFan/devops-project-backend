@@ -13,3 +13,8 @@ module "identity" {
   github_repo      = var.github_repo
   github_repo2     = var.github_repo2
 }
+
+output "github_oidc_client_identifier" {
+  value     = module.identity.github_oidc_client_identifier
+  sensitive = true
+}

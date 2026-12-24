@@ -1,3 +1,13 @@
+resource "oci_identity_policy" "objectstorage_service_policy" {
+  compartment_id = var.compartment_ocid
+  name           = "objectstorage-frankfurt-service-policy-${var.env_name}"
+  description    = "Uprawnienia dla usługi Object Storage w regionie Frankfurt"
+
+  statements = [
+    "Allow service objectstorage-eu-frankfurt-1 to manage object-family in tenancy where target.bucket.name='${var.bucket_name}'"
+  ]
+}
+
 data "oci_objectstorage_namespace" "ns" {
   compartment_id = var.compartment_ocid
 }

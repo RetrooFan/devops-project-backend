@@ -101,19 +101,7 @@ resource "oci_identity_policy" "terraform_deployers_policy" {
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage buckets in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage objectstorage-namespaces in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage domains in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage policies in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage vcns in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage internet-gateways in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage route-tables in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage security-lists in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage subnets in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to read instance-images in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage instances in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage vnics in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to use private-ips in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage public-ips in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage volumes in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage volume-attachments in tenancy"
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage policies in tenancy"
   ]
 }
 

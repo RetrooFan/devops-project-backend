@@ -98,8 +98,8 @@ resource "oci_identity_policy" "terraform_deployers_policy" {
 
   statements = [
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage objects in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage buckets in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage objectstorage-namespaces in tenancy",
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to read buckets in tenancy",
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to read objectstorage-namespaces in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage domains in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_deployers.display_name}' to manage policies in tenancy"
   ]

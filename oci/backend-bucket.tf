@@ -5,7 +5,7 @@ resource "oci_identity_policy" "objectstorage_service_policy" {
 
   statements = [
     "Allow service objectstorage-eu-frankfurt-1 to manage objects in tenancy where target.bucket.name='${var.bucket_name}'",
-    "Allow service objectstorage-eu-frankfurt-1 to manage buckets in tenancy where target.bucket.name='${var.bucket_name}'"
+    "Allow service objectstorage-eu-frankfurt-1 to read buckets in tenancy where target.bucket.name='${var.bucket_name}'"
   ]
 }
 

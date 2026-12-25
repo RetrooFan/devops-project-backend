@@ -1,3 +1,5 @@
+# --------------------------------------------------------------------------------------------------
+
 data "oci_identity_domains" "default" {
   compartment_id = var.compartment_ocid
   display_name   = "Default"
@@ -39,6 +41,8 @@ resource "oci_identity_domains_app" "github_oidc_app" {
     "urn:ietf:params:oauth:grant-type:jwt-bearer"
   ]
 }
+
+# --------------------------------------------------------------------------------------------------
 
 data "oci_identity_domains_users" "github_backend_bot_dev" {
   idcs_endpoint = local.idcs_endpoint
@@ -104,6 +108,8 @@ resource "oci_identity_policy" "terraform_backend_deployers_policy" {
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_backend_deployers.display_name}' to manage policies in tenancy"
   ]
 }
+
+# --------------------------------------------------------------------------------------------------
 
 resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
   count = var.env_name == "prod" ? 1 : 0
@@ -173,3 +179,5 @@ output "github_oidc_client_identifier" {
   value     = "${oci_identity_domains_app.github_oidc_app.name}:${oci_identity_domains_app.github_oidc_app.client_secret}"
   sensitive = true
 }
+
+# --------------------------------------------------------------------------------------------------

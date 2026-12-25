@@ -146,7 +146,7 @@ resource "oci_identity_policy" "terraform_infra_deployers_policy" {
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_infra_deployers.display_name}' to use vnics in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_infra_deployers.display_name}' to use private-ips in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_infra_deployers.display_name}' to manage public-ips in tenancy",
-    "Allow group 'Default'/'${oci_identity_domains_group.terraform_infra_deployers.display_name}' to inspect volumes in tenancy",
+    "Allow group 'Default'/'${oci_identity_domains_group.terraform_infra_deployers.display_name}' to use volumes in tenancy",
     "Allow group 'Default'/'${oci_identity_domains_group.terraform_infra_deployers.display_name}' to manage volume-attachments in tenancy"
   ]
 }

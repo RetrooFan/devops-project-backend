@@ -9,39 +9,6 @@ locals {
   idcs_endpoint = data.oci_identity_domains.default.domains[0].url
 }
 
-data "oci_identity_domains_apps" "github_oidc_app_dev" {
-  idcs_endpoint = local.idcs_endpoint
-  app_filter    = "displayName eq \"github-oidc-exchange-client-dev\""
-}
-
-data "oci_identity_domains_apps" "github_oidc_app_staging" {
-  idcs_endpoint = local.idcs_endpoint
-  app_filter    = "displayName eq \"github-oidc-exchange-client-staging\""
-}
-
-resource "oci_identity_domains_app" "github_oidc_app" {
-  idcs_endpoint = local.idcs_endpoint
-  schemas = [
-    "urn:ietf:params:scim:schemas:oracle:idcs:App",
-    "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags"
-  ]
-
-  display_name = "github-oidc-exchange-client-${var.env_name}"
-  description  = "Aplikacja OAuth do wymiany tokenów OIDC z GitHub Actions"
-  active       = true
-
-  based_on_template {
-    value = "CustomWebAppTemplateId"
-  }
-
-  is_oauth_client = true
-  client_type     = "confidential"
-
-  allowed_grants = [
-    "urn:ietf:params:oauth:grant-type:jwt-bearer"
-  ]
-}
-
 # --------------------------------------------------------------------------------------------------
 
 data "oci_identity_domains_users" "github_backend_bot_dev" {
@@ -189,6 +156,39 @@ resource "oci_identity_policy" "terraform_infra_deployers_policy" {
 }
 
 # --------------------------------------------------------------------------------------------------
+
+data "oci_identity_domains_apps" "github_oidc_app_dev" {
+  idcs_endpoint = local.idcs_endpoint
+  app_filter    = "displayName eq \"github-oidc-exchange-client-dev\""
+}
+
+data "oci_identity_domains_apps" "github_oidc_app_staging" {
+  idcs_endpoint = local.idcs_endpoint
+  app_filter    = "displayName eq \"github-oidc-exchange-client-staging\""
+}
+
+resource "oci_identity_domains_app" "github_oidc_app" {
+  idcs_endpoint = local.idcs_endpoint
+  schemas = [
+    "urn:ietf:params:scim:schemas:oracle:idcs:App",
+    "urn:ietf:params:scim:schemas:oracle:idcs:extension:OCITags"
+  ]
+
+  display_name = "github-oidc-exchange-client-${var.env_name}"
+  description  = "Aplikacja OAuth do wymiany tokenów OIDC z GitHub Actions"
+  active       = true
+
+  based_on_template {
+    value = "CustomWebAppTemplateId"
+  }
+
+  is_oauth_client = true
+  client_type     = "confidential"
+
+  allowed_grants = [
+    "urn:ietf:params:oauth:grant-type:jwt-bearer"
+  ]
+}
 
 resource "oci_identity_domains_identity_propagation_trust" "github_trust" {
   count = var.env_name == "prod" ? 1 : 0

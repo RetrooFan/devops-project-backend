@@ -87,5 +87,6 @@ jobs:
           PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
           SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
           BUCKET_PROVIDER: oci
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
           PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

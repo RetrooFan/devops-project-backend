@@ -39,8 +39,8 @@ jobs:
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
-          FILE_NAME: backend.tf
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          FILE_NAME: backend.tf
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
@@ -50,8 +50,8 @@ jobs:
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
-          FILE_NAME: terraform.tfvars
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          FILE_NAME: terraform.tfvars
           VALUES: |
             {
               "region": "${{ inputs.AWS_REGION }}",

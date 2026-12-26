@@ -76,7 +76,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
-      - name: Terraform Plan, Encrypt Plan, Upload Encrypted Plan Artifact
+      - name: Terraform Plan, Upload Plan
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}

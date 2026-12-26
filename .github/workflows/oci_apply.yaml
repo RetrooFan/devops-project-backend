@@ -48,7 +48,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
-      - name: Download Encrypted Plan Artifact, Delete Encrypted Plan Artifact, Decrypt Plan, Terraform Apply
+      - name: Download And Remove Plan, Terraform Apply
         uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}

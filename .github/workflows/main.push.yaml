@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
 
-concurrency:
-  group: terraform-deploy-main
-  cancel-in-progress: true
-
 permissions:
   contents: read
   id-token: write
+
+concurrency:
+  group: terraform-deploy-main
+  cancel-in-progress: true
 
 jobs:
   aws-staging:

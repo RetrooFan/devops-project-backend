@@ -7,19 +7,24 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      AWS_REGION:
+      OCI_REGION:
         required: true
         type: string
       PLAN_FILE_NAME:
         default: ''
         type: string
+      APPLY:
+        default: false
+        type: boolean
 
 jobs:
-  aws-plan:
+  oci-plan-apply:
+    name: ${{ inputs.APPLY == true && 'oci-apply' || 'oci-plan' }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
+      OCI_CLI_AUTH: security_token
 
     steps:
       - name: Show config
@@ -27,41 +32,49 @@ jobs:
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
 
+      - name: Install OCI CLI
+        uses: retroofan/devops-project-cicd/.github/actions/install-oci-cli@main
+
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+      - name: Configure OCI credentials
+        uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ inputs.AWS_REGION }}
+          oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
+          domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
+          oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
+          oci_region: ${{ inputs.OCI_REGION }}
+          oci_profile: DEFAULT
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: backend.tf
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "region": "${{ inputs.AWS_REGION }}"
+              "namespace": "${{ secrets.OCI_NAMESPACE }}",
+              "region": "${{ inputs.OCI_REGION }}"
             }
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
+        if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: terraform.tfvars
           VALUES: |
             {
-              "region": "${{ inputs.AWS_REGION }}",
-              "account_id": "${{ vars.AWS_ACCOUNT_ID }}",
+              "region": "${{ inputs.OCI_REGION }}",
+              "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
               "env_name": "${{ env.ENV_NAME }}",
               "bucket_name": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
               "github_org": "${{ vars.GH_ORG }}",
               "github_repo": "${{ vars.GH_REPO }}",
-              "github_repo2": "${{ vars.GH_REPO2 }}",
-              "github_repo3": "${{ vars.GH_REPO3 }}"
+              "github_repo2": "${{ vars.GH_REPO2 }}"
             }
 
       - name: Setup Terraform, Terraform Format, Terraform Init
@@ -71,8 +84,20 @@ jobs:
 
       - name: Terraform Plan, Upload Plan
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
+        if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          BUCKET_PROVIDER: aws
+          BUCKET_PROVIDER: oci
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
+          PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
+
+      - name: Download And Remove Plan, Terraform Apply
+        uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
+        if: inputs.APPLY == true
+        with:
+          TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          BUCKET_PROVIDER: oci
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
           PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

@@ -10,9 +10,6 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      ARTIFACT_NAME:
-        required: true
-        type: string
       OCI_REGION:
         required: true
         type: string
@@ -26,7 +23,6 @@ jobs:
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_PLAN }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-      ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
       OCI_REGION: ${{ inputs.OCI_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets: inherit
@@ -37,7 +33,6 @@ jobs:
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-      ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
       OCI_REGION: ${{ inputs.OCI_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets: inherit

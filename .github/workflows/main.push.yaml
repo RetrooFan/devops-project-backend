@@ -11,7 +11,6 @@ concurrency:
 permissions:
   contents: read
   id-token: write
-  actions: write
 
 jobs:
   aws-staging:
@@ -20,7 +19,6 @@ jobs:
       ENV_NAME_PLAN: staging
       ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./aws
-      ARTIFACT_NAME: aws-tfplan-staging
       AWS_REGION: eu-central-1
       PLAN_FILE_NAME: backend-staging
     secrets: inherit
@@ -31,7 +29,6 @@ jobs:
       ENV_NAME_PLAN: staging
       ENV_NAME_APPLY: staging
       TERRAFORM_DIRECTORY: ./oci
-      ARTIFACT_NAME: oci-tfplan-staging
       OCI_REGION: eu-frankfurt-1
       PLAN_FILE_NAME: backend-staging
     secrets: inherit
@@ -47,7 +44,6 @@ jobs:
       ENV_NAME_PLAN: prod-plan
       ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./aws
-      ARTIFACT_NAME: aws-tfplan-prod
       AWS_REGION: eu-central-1
       PLAN_FILE_NAME: backend-prod
     secrets: inherit
@@ -59,7 +55,6 @@ jobs:
       ENV_NAME_PLAN: prod-plan
       ENV_NAME_APPLY: prod
       TERRAFORM_DIRECTORY: ./oci
-      ARTIFACT_NAME: oci-tfplan-prod
       OCI_REGION: eu-frankfurt-1
       PLAN_FILE_NAME: backend-prod
     secrets: inherit

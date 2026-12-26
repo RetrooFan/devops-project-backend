@@ -7,9 +7,6 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      ARTIFACT_NAME:
-        required: true
-        type: string
       AWS_REGION:
         required: true
         type: string
@@ -48,8 +45,6 @@ jobs:
         uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
           BUCKET_PROVIDER: aws
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
           PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

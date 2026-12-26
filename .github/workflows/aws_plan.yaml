@@ -7,15 +7,12 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      ARTIFACT_NAME:
-        required: true
-        type: string
       AWS_REGION:
         required: true
         type: string
-      SAVE_ARTIFACT:
-        default: true
-        type: boolean
+      PLAN_FILE_NAME:
+        default: ''
+        type: string
 
 jobs:
   aws-plan:
@@ -42,8 +39,8 @@ jobs:
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
-          FILE_NAME: backend.tf
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          FILE_NAME: backend.tf
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
@@ -53,8 +50,8 @@ jobs:
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
-          FILE_NAME: terraform.tfvars
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          FILE_NAME: terraform.tfvars
           VALUES: |
             {
               "region": "${{ inputs.AWS_REGION }}",
@@ -72,10 +69,10 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
-      - name: Terraform Plan, Encrypt Plan, Upload Encrypted Plan Artifact
+      - name: Terraform Plan, Upload Plan
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
-          SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
+          BUCKET_PROVIDER: aws
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
+          PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

@@ -7,15 +7,12 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      ARTIFACT_NAME:
-        required: true
-        type: string
       OCI_REGION:
         required: true
         type: string
-      SAVE_ARTIFACT:
-        default: true
-        type: boolean
+      PLAN_FILE_NAME:
+        default: ''
+        type: string
 
 jobs:
   oci-plan:
@@ -30,6 +27,9 @@ jobs:
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
+
+      - name: Install OCI CLI
+        uses: retroofan/devops-project-cicd/.github/actions/install-oci-cli@main
 
       - name: Checkout
         uses: actions/checkout@v5
@@ -46,20 +46,20 @@ jobs:
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
-          FILE_NAME: backend.tf
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          FILE_NAME: backend.tf
           VALUES: |
             {
               "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "namespace": "${{ vars.OCI_NAMESPACE }}",
+              "namespace": "${{ secrets.OCI_NAMESPACE }}",
               "region": "${{ inputs.OCI_REGION }}"
             }
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
         with:
-          FILE_NAME: terraform.tfvars
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
+          FILE_NAME: terraform.tfvars
           VALUES: |
             {
               "region": "${{ inputs.OCI_REGION }}",
@@ -76,10 +76,11 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
-      - name: Terraform Plan, Encrypt Plan, Upload Encrypted Plan Artifact
+      - name: Terraform Plan, Upload Plan
         uses: retroofan/devops-project-cicd/.github/actions/terraform-plan@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
-          SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
+          BUCKET_PROVIDER: oci
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
+          PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

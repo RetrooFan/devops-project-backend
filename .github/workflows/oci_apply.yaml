@@ -7,10 +7,10 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      ARTIFACT_NAME:
+      OCI_REGION:
         required: true
         type: string
-      OCI_REGION:
+      PLAN_FILE_NAME:
         required: true
         type: string
 
@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
+      ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
       OCI_CLI_AUTH: security_token
 
     steps:
@@ -26,6 +27,9 @@ jobs:
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
+
+      - name: Install OCI CLI
+        uses: retroofan/devops-project-cicd/.github/actions/install-oci-cli@main
 
       - name: Checkout
         uses: actions/checkout@v5
@@ -44,9 +48,11 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
 
-      - name: Download Encrypted Plan Artifact, Delete Encrypted Plan Artifact, Decrypt Plan, Terraform Apply
+      - name: Download And Remove Plan, Terraform Apply
         uses: retroofan/devops-project-cicd/.github/actions/terraform-apply@main
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
-          PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
+          BUCKET_PROVIDER: oci
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
+          PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

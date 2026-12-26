@@ -13,12 +13,16 @@ on:
       OCI_REGION:
         required: true
         type: string
+      PLAN_FILE_NAME:
+        default: true
+        type: string
 
 jobs:
   oci-apply:
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
+      ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
       OCI_CLI_AUTH: security_token
 
     steps:
@@ -50,3 +54,6 @@ jobs:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
           PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
+          BUCKET_PROVIDER: oci
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
+          PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

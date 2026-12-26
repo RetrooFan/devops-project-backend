@@ -16,6 +16,9 @@ on:
       OCI_REGION:
         required: true
         type: string
+      PLAN_FILE_NAME:
+        default: true
+        type: string
 
 jobs:
   oci-plan:
@@ -25,6 +28,7 @@ jobs:
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
       OCI_REGION: ${{ inputs.OCI_REGION }}
+      PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets: inherit
 
   oci-apply:

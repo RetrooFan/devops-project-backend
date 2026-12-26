@@ -16,6 +16,9 @@ on:
       SAVE_ARTIFACT:
         default: true
         type: boolean
+      PLAN_FILE_NAME:
+        default: true
+        type: string
 
 jobs:
   oci-plan:
@@ -83,3 +86,6 @@ jobs:
           ARTIFACT_NAME: ${{ inputs.ARTIFACT_NAME }}
           PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
           SAVE_ARTIFACT: ${{ inputs.SAVE_ARTIFACT }}
+          BUCKET_PROVIDER: oci
+          BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
+          PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

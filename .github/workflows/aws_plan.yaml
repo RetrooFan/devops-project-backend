@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       PLAN_FILE_NAME:
-        default: true
+        default: ''
         type: string
 
 jobs:

@@ -15,7 +15,6 @@ jobs:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./aws
       AWS_REGION: eu-central-1
-      PLAN_FILE_NAME: ""
     secrets: inherit
 
   oci-plan-staging:
@@ -24,7 +23,6 @@ jobs:
       ENV_NAME: staging
       TERRAFORM_DIRECTORY: ./oci
       OCI_REGION: eu-frankfurt-1
-      PLAN_FILE_NAME: ""
     secrets: inherit
 
   status:

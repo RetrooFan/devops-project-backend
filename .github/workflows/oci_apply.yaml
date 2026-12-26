@@ -31,6 +31,9 @@ jobs:
         with:
           ENV_NAME: ${{ inputs.ENV_NAME }}
 
+      - name: Install OCI CLI
+        uses: retroofan/devops-project-cicd/.github/actions/install-oci-cli@main
+
       - name: Checkout
         uses: actions/checkout@v5
 

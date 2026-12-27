@@ -25,7 +25,6 @@ jobs:
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
       OCI_CLI_AUTH: security_token
-
     steps:
       - name: Show config
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main

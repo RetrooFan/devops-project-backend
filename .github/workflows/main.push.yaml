@@ -62,3 +62,6 @@ jobs:
   status:
     needs: [aws-prod, oci-prod]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
+    if: always()
+    with:
+      needs_json: ${{ toJSON(needs) }}

@@ -28,3 +28,6 @@ jobs:
   status:
     needs: [aws-plan-staging, oci-plan-staging]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
+    if: always()
+    with:
+      needs_json: ${{ toJSON(needs) }}

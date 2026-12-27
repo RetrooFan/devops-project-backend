@@ -36,6 +36,9 @@ jobs:
   staging-ready:
     needs: [aws-staging, oci-staging]
     uses: retroofan/devops-project-cicd/.github/workflows/status.yaml@main
+    if: always()
+    with:
+      needs_json: ${{ toJSON(needs) }}
 
   aws-prod:
     needs: staging-ready

@@ -16,6 +16,13 @@ on:
       APPLY:
         default: false
         type: boolean
+    secrets:
+      AWS_ROLE_ARN:
+        required: true
+      BACKEND_FILE_VALUES:
+        required: false
+      TERRAFORM_FILE_VALUES:
+        required: false
 
 jobs:
   aws-plan-apply:
@@ -45,11 +52,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: backend.tf
-          VALUES: |
-            {
-              "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "region": "${{ inputs.AWS_REGION }}"
-            }
+          VALUES: ${{ secrets.BACKEND_FILE_VALUES }}
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
@@ -57,17 +60,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: terraform.tfvars
-          VALUES: |
-            {
-              "region": "${{ inputs.AWS_REGION }}",
-              "account_id": "${{ vars.AWS_ACCOUNT_ID }}",
-              "env_name": "${{ env.ENV_NAME }}",
-              "bucket_name": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "github_org": "${{ vars.GH_ORG }}",
-              "github_repo": "${{ vars.GH_REPO }}",
-              "github_repo2": "${{ vars.GH_REPO2 }}",
-              "github_repo3": "${{ vars.GH_REPO3 }}"
-            }
+          VALUES: ${{ secrets.TERRAFORM_FILE_VALUES }}
 
       - name: Setup Terraform, Terraform Format, Terraform Init
         uses: retroofan/devops-project-cicd/.github/actions/terraform-init@main

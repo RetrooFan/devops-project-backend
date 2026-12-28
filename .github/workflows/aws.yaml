@@ -24,6 +24,7 @@ jobs:
       ENV_NAME: ${{ inputs.ENV_NAME_PLAN }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       REGION: ${{ inputs.AWS_REGION }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets:
       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
@@ -52,6 +53,7 @@ jobs:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       REGION: ${{ inputs.AWS_REGION }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
       APPLY: true
     secrets:

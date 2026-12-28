@@ -93,7 +93,7 @@ jobs:
         if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          PROVIDER: env.PROVIDER
+          PROVIDER: ${{ env.PROVIDER }}
           OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
           PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
@@ -103,7 +103,7 @@ jobs:
         if: inputs.APPLY == true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          PROVIDER: env.PROVIDER
+          PROVIDER: ${{ env.PROVIDER }}
           OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
           PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

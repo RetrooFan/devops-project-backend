@@ -19,11 +19,11 @@ on:
 
 jobs:
   oci-plan:
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/plan_apply.yaml
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_PLAN }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-      OCI_REGION: ${{ inputs.OCI_REGION }}
+      REGION: ${{ inputs.OCI_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets:
       OCI_OIDC_CLIENT_IDENTIFIER: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
@@ -47,12 +47,12 @@ jobs:
 
   oci-apply:
     needs: oci-plan
-    uses: ./.github/workflows/oci_plan_apply.yaml
+    uses: ./.github/workflows/plan_apply.yaml
     if: inputs.PLAN_FILE_NAME != ''
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-      OCI_REGION: ${{ inputs.OCI_REGION }}
+      REGION: ${{ inputs.OCI_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
       APPLY: true
     secrets: inherit

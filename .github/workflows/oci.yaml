@@ -25,7 +25,25 @@ jobs:
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       OCI_REGION: ${{ inputs.OCI_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
-    secrets: inherit
+    secrets:
+      OCI_OIDC_CLIENT_IDENTIFIER: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
+      OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+      BACKEND_FILE_VALUES: |
+        {
+          "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
+          "namespace": "${{ secrets.OCI_NAMESPACE }}",
+          "region": "${{ inputs.OCI_REGION }}"
+        }
+      TERRAFORM_FILE_VALUES: |
+        {
+          "region": "${{ inputs.OCI_REGION }}",
+          "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
+          "env_name": "${{ inputs.ENV_NAME_APPLY }}",
+          "bucket_name": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
+          "github_org": "${{ vars.GH_ORG }}",
+          "github_repo": "${{ vars.GH_REPO }}",
+          "github_repo2": "${{ vars.GH_REPO2 }}"
+        }
 
   oci-apply:
     needs: oci-plan

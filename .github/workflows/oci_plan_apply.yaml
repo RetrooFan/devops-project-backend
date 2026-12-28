@@ -16,6 +16,15 @@ on:
       APPLY:
         default: false
         type: boolean
+    secrets:
+      OCI_OIDC_CLIENT_IDENTIFIER:
+        required: true
+      OCI_NAMESPACE:
+        required: true
+      BACKEND_FILE_VALUES:
+        required: false
+      TERRAFORM_FILE_VALUES:
+        required: false
 
 jobs:
   oci-plan-apply:
@@ -25,7 +34,6 @@ jobs:
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
       OCI_CLI_AUTH: security_token
-
     steps:
       - name: Show config
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main
@@ -53,12 +61,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: backend.tf
-          VALUES: |
-            {
-              "bucket": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "namespace": "${{ secrets.OCI_NAMESPACE }}",
-              "region": "${{ inputs.OCI_REGION }}"
-            }
+          VALUES: ${{ secrets.BACKEND_FILE_VALUES }}
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/terraform.tfvars' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
@@ -66,16 +69,7 @@ jobs:
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
           FILE_NAME: terraform.tfvars
-          VALUES: |
-            {
-              "region": "${{ inputs.OCI_REGION }}",
-              "compartment_ocid": "${{ vars.OCI_TENANCY_OCID }}",
-              "env_name": "${{ env.ENV_NAME }}",
-              "bucket_name": "${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}",
-              "github_org": "${{ vars.GH_ORG }}",
-              "github_repo": "${{ vars.GH_REPO }}",
-              "github_repo2": "${{ vars.GH_REPO2 }}"
-            }
+          VALUES: ${{ secrets.TERRAFORM_FILE_VALUES }}
 
       - name: Setup Terraform, Terraform Format, Terraform Init
         uses: retroofan/devops-project-cicd/.github/actions/terraform-init@main

@@ -26,6 +26,8 @@ jobs:
       REGION: ${{ inputs.OCI_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets:
+      OCI_DOMAIN_URL: ${{ secrets.OCI_DOMAIN_URL }}
+      OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
       OCI_OIDC_CLIENT_IDENTIFIER: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
       BACKEND_FILE_VALUES: |
@@ -56,5 +58,7 @@ jobs:
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
       APPLY: true
     secrets:
+      OCI_DOMAIN_URL: ${{ secrets.OCI_DOMAIN_URL }}
+      OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
       OCI_OIDC_CLIENT_IDENTIFIER: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}

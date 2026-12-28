@@ -54,4 +54,5 @@ jobs:
       REGION: ${{ inputs.AWS_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
       APPLY: true
-    secrets: inherit
+    secrets:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}

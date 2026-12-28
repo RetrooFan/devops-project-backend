@@ -55,4 +55,6 @@ jobs:
       REGION: ${{ inputs.OCI_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
       APPLY: true
-    secrets: inherit
+    secrets:
+      OCI_OIDC_CLIENT_IDENTIFIER: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
+      OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}

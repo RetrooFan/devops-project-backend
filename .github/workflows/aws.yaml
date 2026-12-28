@@ -24,6 +24,7 @@ jobs:
       ENV_NAME: ${{ inputs.ENV_NAME_PLAN }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       REGION: ${{ inputs.AWS_REGION }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets:
       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
@@ -35,13 +36,13 @@ jobs:
       TERRAFORM_FILE_VALUES: |
         {
           "region": "${{ inputs.AWS_REGION }}",
-          "account_id": "${{ vars.AWS_ACCOUNT_ID }}",
+          "account_id": "${{ secrets.AWS_ACCOUNT_ID }}",
           "env_name": "${{ inputs.ENV_NAME_APPLY }}",
           "bucket_name": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
-          "github_org": "${{ vars.GH_ORG }}",
-          "github_repo": "${{ vars.GH_REPO }}",
-          "github_repo2": "${{ vars.GH_REPO2 }}",
-          "github_repo3": "${{ vars.GH_REPO3 }}"
+          "github_org": "${{ secrets.GH_ORG }}",
+          "github_repo": "${{ secrets.GH_REPO }}",
+          "github_repo2": "${{ secrets.GH_REPO2 }}",
+          "github_repo3": "${{ secrets.GH_REPO3 }}"
         }
 
   aws-apply:
@@ -52,6 +53,7 @@ jobs:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       REGION: ${{ inputs.AWS_REGION }}
+      BUCKET_NAME: ${{ vars.BUCKET_NAME }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
       APPLY: true
     secrets:

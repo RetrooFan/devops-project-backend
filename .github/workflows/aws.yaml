@@ -25,7 +25,24 @@ jobs:
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
       AWS_REGION: ${{ inputs.AWS_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
-    secrets: inherit
+    secrets:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+      BACKEND_FILE_VALUES: |
+        {
+          "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
+          "region": "${{ inputs.AWS_REGION }}"
+        }
+      TERRAFORM_FILE_VALUES: |
+        {
+          "region": "${{ inputs.AWS_REGION }}",
+          "account_id": "${{ vars.AWS_ACCOUNT_ID }}",
+          "env_name": "${{ inputs.ENV_NAME_APPLY }}",
+          "bucket_name": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
+          "github_org": "${{ vars.GH_ORG }}",
+          "github_repo": "${{ vars.GH_REPO }}",
+          "github_repo2": "${{ vars.GH_REPO2 }}",
+          "github_repo3": "${{ vars.GH_REPO3 }}"
+        }
 
   aws-apply:
     needs: aws-plan

@@ -19,11 +19,11 @@ on:
 
 jobs:
   aws-plan:
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/plan_apply.yaml
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_PLAN }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-      AWS_REGION: ${{ inputs.AWS_REGION }}
+      REGION: ${{ inputs.AWS_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
     secrets:
       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
@@ -46,12 +46,12 @@ jobs:
 
   aws-apply:
     needs: aws-plan
-    uses: ./.github/workflows/aws_plan_apply.yaml
+    uses: ./.github/workflows/plan_apply.yaml
     if: inputs.PLAN_FILE_NAME != ''
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-      AWS_REGION: ${{ inputs.AWS_REGION }}
+      REGION: ${{ inputs.AWS_REGION }}
       PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
       APPLY: true
     secrets: inherit

@@ -7,30 +7,36 @@ on:
       TERRAFORM_DIRECTORY:
         required: true
         type: string
-      AWS_REGION:
+      REGION:
         required: true
         type: string
       PLAN_FILE_NAME:
-        default: ''
+        default: ""
         type: string
       APPLY:
         default: false
         type: boolean
     secrets:
       AWS_ROLE_ARN:
-        required: true
+        required: false
+      OCI_OIDC_CLIENT_IDENTIFIER:
+        required: false
+      OCI_NAMESPACE:
+        required: false
       BACKEND_FILE_VALUES:
         required: false
       TERRAFORM_FILE_VALUES:
         required: false
 
 jobs:
-  aws-plan-apply:
-    name: ${{ inputs.APPLY == true && 'aws-apply' || 'aws-plan' }}
+  plan-apply:
+    name: ${{ inputs.APPLY == true && 'apply' || 'plan' }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.ENV_NAME }}
     env:
       ENV_NAME: ${{ inputs.ENV_NAME == 'prod-plan' && 'prod' || inputs.ENV_NAME }}
+      PROVIDER: ${{ secrets.AWS_ROLE_ARN != '' && 'aws' || secrets.OCI_OIDC_CLIENT_IDENTIFIER != '' && 'oci' || '' }}
+      OCI_CLI_AUTH: security_token
     steps:
       - name: Show config
         uses: retroofan/devops-project-cicd/.github/actions/show-config@main
@@ -42,9 +48,24 @@ jobs:
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
+        if: env.PROVIDER == 'aws'
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ inputs.AWS_REGION }}
+          aws-region: ${{ inputs.REGION }}
+
+      - name: Configure OCI credentials
+        uses: gtrevorrow/oci-token-exchange-action@e8b0200e63131e48bc425ea4abf99135201b1e40 # v2.0.0
+        if: env.PROVIDER == 'oci'
+        with:
+          oidc_client_identifier: ${{ secrets.OCI_OIDC_CLIENT_IDENTIFIER }}
+          domain_base_url: ${{ vars.OCI_DOMAIN_URL }}
+          oci_tenancy: ${{ vars.OCI_TENANCY_OCID }}
+          oci_region: ${{ inputs.REGION }}
+          oci_profile: DEFAULT
+
+      - name: Install OCI CLI
+        if: env.PROVIDER == 'oci'
+        uses: retroofan/devops-project-cicd/.github/actions/install-oci-cli@main
 
       - name: Configure '${{ inputs.TERRAFORM_DIRECTORY }}/backend.tf' file
         uses: retroofan/devops-project-cicd/.github/actions/configure-file@main
@@ -72,7 +93,8 @@ jobs:
         if: inputs.APPLY != true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          PROVIDER: aws
+          PROVIDER: env.PROVIDER
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
           PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}
 
@@ -81,6 +103,7 @@ jobs:
         if: inputs.APPLY == true
         with:
           TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
-          PROVIDER: aws
+          PROVIDER: env.PROVIDER
+          OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
           BUCKET_NAME: ${{ vars.BUCKET_NAME }}-${{ env.ENV_NAME }}
           PLAN_FILE_NAME: ${{ inputs.PLAN_FILE_NAME }}

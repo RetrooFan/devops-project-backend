@@ -14,7 +14,7 @@ on:
         required: true
         type: string
       PLAN_FILE_NAME:
-        required: true
+        default: ''
         type: string
 
 jobs:
@@ -47,6 +47,7 @@ jobs:
   aws-apply:
     needs: aws-plan
     uses: ./.github/workflows/aws_plan_apply.yaml
+    if: inputs.PLAN_FILE_NAME != ''
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}

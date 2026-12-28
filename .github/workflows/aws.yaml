@@ -14,12 +14,12 @@ on:
         required: true
         type: string
       PLAN_FILE_NAME:
-        default: ''
+        default: ""
         type: string
 
 jobs:
   aws-plan:
-    uses: ./.github/workflows/plan_apply.yaml
+    uses: retroofan/devops-project-cicd/.github/workflows/plan_apply.yaml@main
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_PLAN }}
       TERRAFORM_DIRECTORY: ${{ inputs.TERRAFORM_DIRECTORY }}
@@ -46,7 +46,7 @@ jobs:
 
   aws-apply:
     needs: aws-plan
-    uses: ./.github/workflows/plan_apply.yaml
+    uses: retroofan/devops-project-cicd/.github/workflows/plan_apply.yaml@main
     if: inputs.PLAN_FILE_NAME != ''
     with:
       ENV_NAME: ${{ inputs.ENV_NAME_APPLY }}

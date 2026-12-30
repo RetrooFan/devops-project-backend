@@ -1,16 +1,5 @@
 # --------------------------------------------------------------------------------------------------
 
-data "oci_identity_domains" "default" {
-  compartment_id = var.compartment_ocid
-  display_name   = "Default"
-}
-
-locals {
-  idcs_endpoint = data.oci_identity_domains.default.domains[0].url
-}
-
-# --------------------------------------------------------------------------------------------------
-
 data "oci_identity_domains_users" "github_backend_bot_dev" {
   idcs_endpoint = local.idcs_endpoint
   user_filter   = "userName eq \"github-backend-bot-dev\""
@@ -152,6 +141,15 @@ resource "oci_identity_policy" "terraform_infra_deployers_policy" {
 }
 
 # --------------------------------------------------------------------------------------------------
+
+data "oci_identity_domains" "default" {
+  compartment_id = var.compartment_ocid
+  display_name   = "Default"
+}
+
+locals {
+  idcs_endpoint = data.oci_identity_domains.default.domains[0].url
+}
 
 data "oci_identity_domains_apps" "github_oidc_app_dev" {
   idcs_endpoint = local.idcs_endpoint

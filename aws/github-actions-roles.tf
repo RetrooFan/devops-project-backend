@@ -14,14 +14,6 @@ locals {
   ]
 }
 
-resource "aws_iam_openid_connect_provider" "github" {
-  count = var.env_name == "prod" ? 1 : 0
-
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1c58a3a8518e8759bf075b76b750d4f2df264fcd"]
-}
-
 data "aws_iam_policy_document" "github_actions_assume_role_terraform" {
   statement {
     effect  = "Allow"
@@ -123,6 +115,16 @@ resource "aws_iam_role" "github_actions_app" {
 resource "aws_iam_role_policy_attachment" "github_actions_ecr_push_ecr_power_user_access" {
   role       = aws_iam_role.github_actions_app.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
+}
+
+# --------------------------------------------------------------------------------------------------
+
+resource "aws_iam_openid_connect_provider" "github" {
+  count = var.env_name == "prod" ? 1 : 0
+
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1c58a3a8518e8759bf075b76b750d4f2df264fcd"]
 }
 
 # --------------------------------------------------------------------------------------------------

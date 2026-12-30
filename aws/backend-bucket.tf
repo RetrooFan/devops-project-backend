@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "main_bucket" {
-  bucket        = var.bucket_name
+  bucket        = "${var.bucket_name}-${var.env_name}"
   force_destroy = false
 }
 

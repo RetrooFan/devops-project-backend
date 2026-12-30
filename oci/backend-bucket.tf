@@ -4,8 +4,8 @@ resource "oci_identity_policy" "objectstorage_service_policy" {
   description    = "Uprawnienia dla usługi Object Storage w regionie Frankfurt"
 
   statements = [
-    "Allow service objectstorage-eu-frankfurt-1 to manage objects in tenancy where target.bucket.name='${var.bucket_name}'",
-    "Allow service objectstorage-eu-frankfurt-1 to read buckets in tenancy where target.bucket.name='${var.bucket_name}'"
+    "Allow service objectstorage-eu-frankfurt-1 to manage objects in tenancy where target.bucket.name='${var.bucket_name}-${var.env_name}'",
+    "Allow service objectstorage-eu-frankfurt-1 to read buckets in tenancy where target.bucket.name='${var.bucket_name}-${var.env_name}'"
   ]
 }
 
@@ -16,7 +16,7 @@ data "oci_objectstorage_namespace" "ns" {
 resource "oci_objectstorage_bucket" "main_bucket" {
   compartment_id = var.compartment_ocid
   namespace      = data.oci_objectstorage_namespace.ns.namespace
-  name           = var.bucket_name
+  name           = "${var.bucket_name}-${var.env_name}"
   access_type    = "NoPublicAccess"
   storage_tier   = "Standard"
   versioning     = "Enabled"

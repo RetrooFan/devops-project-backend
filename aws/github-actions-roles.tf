@@ -1,19 +1,5 @@
 # --------------------------------------------------------------------------------------------------
 
-locals {
-  terraform_sub_values = [
-    "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}",
-    "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}",
-    "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}"
-  ]
-
-  prod_terraform_sub_values = [
-    "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}-plan",
-    "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}-plan",
-    "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}-plan"
-  ]
-}
-
 data "aws_iam_policy_document" "github_actions_assume_role_terraform" {
   statement {
     effect  = "Allow"
@@ -33,10 +19,14 @@ data "aws_iam_policy_document" "github_actions_assume_role_terraform" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values = concat(
-        local.terraform_sub_values,
-        var.env_name == "prod" ? local.prod_terraform_sub_values : []
-      )
+      values = [
+        "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}",
+        "repo:${var.github_org}/${var.github_repo}:environment:${var.env_name}-plan",
+        "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}",
+        "repo:${var.github_org}/${var.github_repo2}:environment:${var.env_name}-plan",
+        "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}",
+        "repo:${var.github_org}/${var.github_repo3}:environment:${var.env_name}-plan"
+      ]
     }
   }
 }
@@ -73,15 +63,6 @@ resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_ecr_fu
 
 # --------------------------------------------------------------------------------------------------
 
-locals {
-  prod_ecr_sub_values = [
-    "repo:${var.github_org}/${var.github_repo3}:ref:refs/heads/main",
-    "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v?",
-    "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v??",
-    "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v???"
-  ]
-}
-
 data "aws_iam_policy_document" "github_actions_assume_role_ecr" {
   statement {
     effect  = "Allow"
@@ -101,9 +82,12 @@ data "aws_iam_policy_document" "github_actions_assume_role_ecr" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values = concat(
-        var.env_name == "prod" ? local.prod_ecr_sub_values : []
-      )
+      values = [
+        "repo:${var.github_org}/${var.github_repo3}:ref:refs/heads/main",
+        "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v?",
+        "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v??",
+        "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v???"
+      ]
     }
   }
 }

@@ -36,12 +36,12 @@ resource "aws_iam_role" "github_actions_backend" {
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_terraform.json
 }
 
-resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_s3_full_access" {
+resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_s3_full" {
   role       = aws_iam_role.github_actions_backend.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
 }
 
-resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_iam_full_access" {
+resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_iam_full" {
   role       = aws_iam_role.github_actions_backend.name
   policy_arn = "arn:aws:iam::aws:policy/IAMFullAccess"
 }
@@ -51,12 +51,12 @@ resource "aws_iam_role" "github_actions_infra" {
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_terraform.json
 }
 
-resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_s3_full_access" {
+resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_s3_full" {
   role       = aws_iam_role.github_actions_infra.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
 }
 
-resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_ecr_full_access" {
+resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_ecr_full" {
   role       = aws_iam_role.github_actions_infra.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
 }
@@ -97,7 +97,7 @@ resource "aws_iam_role" "github_actions_app" {
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_ecr.json
 }
 
-resource "aws_iam_role_policy_attachment" "github_actions_ecr_push_ecr_power_user_access" {
+resource "aws_iam_role_policy_attachment" "github_actions_ecr_push_ecr_power_user" {
   role       = aws_iam_role.github_actions_app.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
 }

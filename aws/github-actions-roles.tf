@@ -46,6 +46,11 @@ resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_iam_
   policy_arn = "arn:aws:iam::aws:policy/IAMFullAccess"
 }
 
+resource "aws_iam_role_policy_attachment" "github_actions_terraform_backend_roles_anywhere_full_access" {
+  role       = aws_iam_role.github_actions_backend.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSRolesAnywhereFullAccess"
+}
+
 resource "aws_iam_role" "github_actions_infra" {
   name               = "github-actions-infra-${var.env_name}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_terraform.json

@@ -75,6 +75,7 @@ resource "aws_iam_role_policy_attachment" "github_actions_terraform_infra_ecr_fu
 
 locals {
   prod_version_sub_values = [
+    "repo:${var.github_org}/${var.github_repo3}:ref:refs/heads/main",
     "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v?",
     "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v??",
     "repo:${var.github_org}/${var.github_repo3}:ref:refs/tags/v???"

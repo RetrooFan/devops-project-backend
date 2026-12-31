@@ -29,21 +29,17 @@ jobs:
     secrets:
       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
       BACKEND_FILE_VALUES: |
-        {
-          "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
-          "region": "${{ inputs.AWS_REGION }}"
-        }
+        { "bucket": "${{ vars.BUCKET_NAME }}-${{ inputs.ENV_NAME_APPLY }}",
+          "region": "${{ inputs.AWS_REGION }}" }
       TERRAFORM_FILE_VALUES: |
-        {
-          "region": "${{ inputs.AWS_REGION }}",
+        { "region": "${{ inputs.AWS_REGION }}",
           "account_id": "${{ secrets.AWS_ACCOUNT_ID }}",
           "env_name": "${{ inputs.ENV_NAME_APPLY }}",
           "bucket_name": "${{ vars.BUCKET_NAME }}",
           "github_org": "${{ secrets.GH_ORG }}",
           "github_repo": "${{ secrets.GH_REPO }}",
           "github_repo2": "${{ secrets.GH_REPO2 }}",
-          "github_repo3": "${{ secrets.GH_REPO3 }}"
-        }
+          "github_repo3": "${{ secrets.GH_REPO3 }}" }
 
   aws-apply:
     needs: aws-plan
